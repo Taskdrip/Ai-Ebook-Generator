@@ -1,45 +1,70 @@
-# [Project name]
+# The Jewellery Business Audit — Ebook Platform
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A full-stack web application for hosting, editing, and downloading *The Jewellery Business Audit* ebook by Aisha Ochuwa. Admins can edit every section of the ebook (header, body, sidebar, footer images and all text), manage users, and view platform stats. Users can read and download the ebook as a PDF.
+
+## Login Credentials
+
+| Role  | Email                        | Password   |
+|-------|------------------------------|------------|
+| Admin | admin@jewelleryaudit.com     | admin123   |
+| User  | user@jewelleryaudit.com      | user123    |
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
+- `pnpm --filter @workspace/ebook-app run dev` — run the frontend (port assigned by env)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port assigned by env)
+- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks after spec changes
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- `pnpm run typecheck` — full typecheck across all packages
+
+Required env: `DATABASE_URL` (auto-provisioned), `SESSION_SECRET` (set as secret)
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
+- Frontend: React 19 + Vite 7, Tailwind CSS v4, Wouter routing, TanStack Query
+- API: Express 5, JWT auth (jsonwebtoken + bcryptjs)
 - DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- API codegen: Orval (from OpenAPI spec in `lib/api-spec/openapi.yaml`)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/ebook-app/` — React frontend (login, admin dashboard, ebook reader/editor)
+- `artifacts/api-server/src/routes/` — API routes (auth, ebook, users, dashboard)
+- `artifacts/api-server/src/middlewares/auth.ts` — JWT middleware
+- `lib/db/src/schema/` — Drizzle schema (users, ebook, ebook_pages)
+- `lib/api-spec/openapi.yaml` — OpenAPI spec (source of truth)
+- `uploads/` — user-uploaded images (served at `/api/uploads/`)
+
+## Routes
+
+### Frontend
+- `/login` — login page
+- `/admin` — admin dashboard (stats)
+- `/admin/editor` — ebook editor (images, text, chapters)
+- `/admin/users` — user management
+- `/ebook` — ebook reader for users (+ PDF download)
+
+### API (all under `/api`)
+- `POST /auth/login`, `GET /auth/me`, `POST /auth/logout`
+- `GET /ebook`, `PATCH /ebook` (admin), `POST /ebook/images/:section`
+- `GET /ebook/pages`, `POST /ebook/pages`, `PATCH /ebook/pages/:id`, `DELETE /ebook/pages/:id`
+- `GET /users`, `POST /users`, `PATCH /users/:id`, `DELETE /users/:id`
+- `GET /dashboard/stats`
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- JWT stored in `localStorage` under key `jba_token`; attached via `setAuthTokenGetter` in the custom fetch client
+- Images uploaded as base64, stored to disk under `uploads/`, served statically at `/api/uploads/`
+- PDF download uses `window.print()` with print-specific CSS — no external PDF library needed
+- Single ebook record (id=1) in DB; pages stored separately in `ebook_pages` table ordered by `sort_order`
 
-## Product
+## Gotchas
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- After changing `lib/api-spec/openapi.yaml`, always re-run codegen before editing frontend or backend
+- `express.json({ limit: "20mb" })` is set to handle base64 image uploads
+- The `uploads/` directory is created automatically on API server start
 
 ## User preferences
 
 _Populate as you build — explicit user instructions worth remembering across sessions._
-
-## Gotchas
-
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
