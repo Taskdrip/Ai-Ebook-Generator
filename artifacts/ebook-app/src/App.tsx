@@ -9,8 +9,10 @@ import Login from '@/pages/login';
 import AdminDashboard from '@/pages/admin/dashboard';
 import AdminUsers from '@/pages/admin/users';
 import AdminEditor from '@/pages/admin/editor';
+import ChapterEditor from '@/pages/admin/chapter-editor';
 import EbookReader from '@/pages/user/ebook';
 import EbookDownload from '@/pages/user/download';
+import ConvertPage from '@/pages/user/convert';
 import NotFound from '@/pages/not-found';
 
 const queryClient = new QueryClient({
@@ -34,8 +36,10 @@ function Router() {
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/admin/users" component={AdminUsers} />
       <Route path="/admin/editor" component={AdminEditor} />
+      <Route path="/admin/editor/page/:id" component={ChapterEditor} />
       <Route path="/ebook" component={EbookReader} />
       <Route path="/ebook/download" component={EbookDownload} />
+      <Route path="/ebook/convert" component={ConvertPage} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -150,4 +150,23 @@
   .print-break-inside-avoid {
     page-break-inside: avoid;
   }
+
+  .print-break-after {
+    page-break-after: always;
+  }
+
+  /* Full-bleed cover pages — no margins, fills entire printed page */
+  .print-page-cover {
+    width: 100%;
+    height: 100vh;
+    max-height: 100vh;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    display: block;
+  }
+
+  @page :first {
+    margin: 0;
+  }
 }

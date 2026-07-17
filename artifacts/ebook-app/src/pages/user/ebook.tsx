@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "wouter";
 import { useGetEbook, useListEbookPages, useUploadEbookImage, getGetEbookQueryKey } from "@workspace/api-client-react";
 import { UserLayout } from "@/components/layout/user-layout";
 import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
-import { ImagePlus, Download, Pencil, Check } from "lucide-react";
+import { ImagePlus, Download, Pencil, Check, FileDown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
@@ -66,6 +67,7 @@ function CustomizableImage({ src, alt, className, section, isEditing, onUpload }
 }
 
 export default function EbookReader() {
+  const [, setLocation] = useLocation();
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
   const { data: ebook, isLoading: isLoadingEbook } = useGetEbook();
@@ -188,10 +190,16 @@ export default function EbookReader() {
             </Button>
           )}
         </div>
-        <Button onClick={handleDownload} size="sm" className="gap-2">
-          <Download className="w-4 h-4" />
-          Download PDF
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={() => setLocation("/ebook/convert")} size="sm" className="gap-2">
+            <FileDown className="w-4 h-4" />
+            Export / Convert
+          </Button>
+          <Button onClick={handleDownload} size="sm" className="gap-2">
+            <Download className="w-4 h-4" />
+            Download PDF
+          </Button>
+        </div>
       </div>
 
       {/* ===== PRINT LAYOUT ===== */}

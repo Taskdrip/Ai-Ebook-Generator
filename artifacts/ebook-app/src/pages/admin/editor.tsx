@@ -1,11 +1,10 @@
 import { useState, useRef, useEffect } from "react";
+import { useLocation } from "wouter";
 import { 
   useGetEbook, 
   useUpdateEbook, 
   useUploadEbookImage,
   useListEbookPages,
-  useCreateEbookPage,
-  useUpdateEbookPage,
   useDeleteEbookPage,
   useAiGenerateText,
   useAiGenerateImage,
@@ -22,8 +21,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Badge } from "@/components/ui/badge";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { ImagePlus, Plus, GripVertical, Trash2, Edit, Sparkles, Image as ImageIcon, X } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { ImagePlus, Plus, GripVertical, Trash2, Edit, Sparkles, Image as ImageIcon } from "lucide-react";
 
 // Helper component for Image Upload Zone
 function ImageUploadZone({ 
@@ -128,6 +126,7 @@ function AiImagePanel({ onSelectImage }: { onSelectImage: (url: string) => void 
 }
 
 export default function AdminEditor() {
+  const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
   const { toast } = useToast();
   
@@ -136,10 +135,7 @@ export default function AdminEditor() {
   
   const updateEbook = useUpdateEbook();
   const uploadImage = useUploadEbookImage();
-  const createPage = useCreateEbookPage();
-  const updatePage = useUpdateEbookPage();
   const deletePage = useDeleteEbookPage();
-  const generateText = useAiGenerateText();
 
   // Ebook Metadata state
   const [title, setTitle] = useState("");
@@ -202,84 +198,6 @@ export default function AdminEditor() {
       });
     };
     reader.readAsDataURL(file);
-  };
-
-  // Page Editor Dialog
-  const [editingPage, setEditingPage] = useState<any | null>(null);
-  const [isPageDialogOpen, setIsPageDialogOpen] = useState(false);
-  const [pageTitle, setPageTitle] = useState("");
-  const [pageContent, setPageContent] = useState("");
-  const [chapterNumber, setChapterNumber] = useState<number | "">("");
-  const [aiPrompt, setAiPrompt] = useState("");
-  const [showAiPanel, setShowAiPanel] = useState(false);
-
-  const openAddPage = () => {
-    setEditingPage(null);
-    setPageTitle("");
-    setPageContent("");
-    setChapterNumber(pages ? pages.length + 1 : 1);
-    setShowAiPanel(false);
-    setAiPrompt("");
-    setIsPageDialogOpen(true);
-  };
-
-  const openEditPage = (p: any) => {
-    setEditingPage(p);
-    setPageTitle(p.title);
-    setPageContent(p.content);
-    setChapterNumber(p.chapterNumber || "");
-    setShowAiPanel(false);
-    setAiPrompt("");
-    setIsPageDialogOpen(true);
-  };
-
-  const handleAiGenerate = () => {
-    if (!aiPrompt.trim()) return;
-    const contextPrompt = `Write content for a chapter titled "${pageTitle || "this chapter"}" in The Jewellery Business Audit ebook.\n\nTopic/instructions: ${aiPrompt}`;
-    generateText.mutate({ data: { prompt: contextPrompt } }, {
-      onSuccess: (data) => {
-        setPageContent(prev => prev ? `${prev}\n\n${data.text}` : data.text);
-        setAiPrompt("");
-        toast({ title: "AI content generated", description: "Review and edit as needed." });
-      },
-      onError: (err) => {
-        toast({ variant: "destructive", title: "AI generation failed", description: err.message });
-      }
-    });
-  };
-
-  const handleSavePage = (e: React.FormEvent) => {
-    e.preventDefault();
-    const data = {
-      title: pageTitle,
-      content: pageContent,
-      chapterNumber: chapterNumber === "" ? undefined : Number(chapterNumber),
-      sortOrder: editingPage ? editingPage.sortOrder : (pages?.length || 0)
-    };
-
-    if (editingPage) {
-      updatePage.mutate({ id: editingPage.id, data }, {
-        onSuccess: () => {
-          toast({ title: "Page updated" });
-          queryClient.invalidateQueries({ queryKey: getListEbookPagesQueryKey() });
-          setIsPageDialogOpen(false);
-        },
-        onError: (err) => {
-          toast({ variant: "destructive", title: "Update failed", description: err.message });
-        }
-      });
-    } else {
-      createPage.mutate({ data }, {
-        onSuccess: () => {
-          toast({ title: "Page created" });
-          queryClient.invalidateQueries({ queryKey: getListEbookPagesQueryKey() });
-          setIsPageDialogOpen(false);
-        },
-        onError: (err) => {
-          toast({ variant: "destructive", title: "Create failed", description: err.message });
-        }
-      });
-    }
   };
 
   const handleDeletePage = (id: number) => {
@@ -436,115 +354,52 @@ export default function AdminEditor() {
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle>Chapters & Pages</CardTitle>
-              <CardDescription>Manage the main flow of the ebook.</CardDescription>
+              <CardDescription>Click Edit to open each chapter in a full-screen editor with AI assistance.</CardDescription>
             </div>
-            <Button size="sm" onClick={openAddPage}><Plus className="w-4 h-4 mr-2" /> Add Page</Button>
+            <Button size="sm" onClick={() => setLocation("/admin/editor/page/new")}>
+              <Plus className="w-4 h-4 mr-2" /> Add Chapter
+            </Button>
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
               {pages?.map((page) => (
-                <div key={page.id} className="flex items-center justify-between p-4 border rounded-lg bg-card hover:bg-muted/30 transition-colors">
-                  <div className="flex items-center gap-4">
-                    <GripVertical className="w-5 h-5 text-muted-foreground cursor-grab active:cursor-grabbing" />
-                    <div>
+                <div key={page.id} className="flex items-center justify-between p-4 border rounded-lg bg-card hover:bg-muted/30 transition-colors group">
+                  <div className="flex items-center gap-4 flex-1 min-w-0">
+                    <GripVertical className="w-5 h-5 text-muted-foreground cursor-grab active:cursor-grabbing shrink-0" />
+                    <div className="min-w-0">
                       <h4 className="font-semibold text-foreground">
-                        {page.chapterNumber !== null && <span className="text-primary mr-2">Chapter {page.chapterNumber}</span>}
+                        {page.chapterNumber !== null && <span className="text-primary mr-2">Ch.{page.chapterNumber}</span>}
                         {page.title}
                       </h4>
-                      <p className="text-sm text-muted-foreground truncate max-w-md">{page.content.substring(0, 80)}...</p>
+                      <p className="text-sm text-muted-foreground truncate max-w-sm">{page.content.substring(0, 90)}…</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon" onClick={() => openEditPage(page)} title="Edit page">
-                      <Edit className="w-4 h-4" />
+                  <div className="flex items-center gap-2 shrink-0 ml-4">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                      onClick={() => setLocation(`/admin/editor/page/${page.id}`)}
+                    >
+                      <Edit className="w-3.5 h-3.5" /> Edit Chapter
                     </Button>
-                    <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10" onClick={() => handleDeletePage(page.id)} title="Delete page">
+                    <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => handleDeletePage(page.id)} title="Delete chapter">
                       <Trash2 className="w-4 h-4" />
                     </Button>
                   </div>
                 </div>
               ))}
               {pages?.length === 0 && (
-                <div className="text-center py-8 text-muted-foreground border rounded-lg bg-muted/10 border-dashed">
-                  No pages added yet. Click "Add Page" to begin.
+                <div className="text-center py-12 text-muted-foreground border rounded-lg bg-muted/10 border-dashed space-y-3">
+                  <p>No chapters yet. Add your first chapter to get started.</p>
+                  <Button size="sm" variant="outline" onClick={() => setLocation("/admin/editor/page/new")}>
+                    <Plus className="w-4 h-4 mr-2" /> Add First Chapter
+                  </Button>
                 </div>
               )}
             </div>
           </CardContent>
         </Card>
-
-        {/* Page Editor Dialog */}
-        <Dialog open={isPageDialogOpen} onOpenChange={setIsPageDialogOpen}>
-          <DialogContent className="max-w-3xl h-[90vh] flex flex-col">
-            <form onSubmit={handleSavePage} className="flex flex-col h-full">
-              <DialogHeader>
-                <DialogTitle>{editingPage ? "Edit Page" : "Add Page"}</DialogTitle>
-              </DialogHeader>
-              <div className="flex-1 overflow-y-auto py-4 space-y-4 pr-2">
-                <div className="grid grid-cols-4 gap-4">
-                  <div className="col-span-3 space-y-2">
-                    <Label>Title</Label>
-                    <Input value={pageTitle} onChange={e => setPageTitle(e.target.value)} required placeholder="Chapter title" />
-                  </div>
-                  <div className="col-span-1 space-y-2">
-                    <Label>Chapter No.</Label>
-                    <Input type="number" value={chapterNumber} onChange={e => setChapterNumber(e.target.value === "" ? "" : Number(e.target.value))} />
-                  </div>
-                </div>
-
-                {/* AI Text Assistant */}
-                <div className="rounded-lg border bg-muted/20 p-3 space-y-3">
-                  <button 
-                    type="button"
-                    className="flex items-center gap-2 text-sm font-semibold text-primary w-full text-left"
-                    onClick={() => setShowAiPanel(!showAiPanel)}
-                  >
-                    <Sparkles className="w-4 h-4" />
-                    AI Writing Assistant
-                    <Badge variant="outline" className="text-xs ml-auto">Groq · Llama 3.3</Badge>
-                    <span className="text-muted-foreground text-xs">{showAiPanel ? "▲" : "▼"}</span>
-                  </button>
-                  {showAiPanel && (
-                    <div className="space-y-2">
-                      <div className="flex gap-2">
-                        <Input
-                          placeholder="Describe what to write (e.g. 'tips for pricing handmade jewellery')"
-                          value={aiPrompt}
-                          onChange={e => setAiPrompt(e.target.value)}
-                          onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); handleAiGenerate(); }}}
-                          className="flex-1 text-sm"
-                        />
-                        <Button type="button" size="sm" onClick={handleAiGenerate} disabled={generateText.isPending || !aiPrompt.trim()}>
-                          {generateText.isPending ? <Spinner className="w-4 h-4" /> : "Generate"}
-                        </Button>
-                      </div>
-                      <p className="text-xs text-muted-foreground">AI content will be appended to the editor below. Always review before saving.</p>
-                    </div>
-                  )}
-                </div>
-
-                <div className="space-y-2 flex-1 flex flex-col">
-                  <Label>Content (Markdown supported)</Label>
-                  <Textarea 
-                    value={pageContent} 
-                    onChange={e => setPageContent(e.target.value)} 
-                    required 
-                    className="flex-1 min-h-[300px] font-mono text-sm leading-relaxed"
-                    placeholder="Write your chapter content here, or use the AI assistant above..."
-                  />
-                </div>
-              </div>
-              <DialogFooter className="pt-4 flex gap-2">
-                <Button type="button" variant="outline" onClick={() => setIsPageDialogOpen(false)}>
-                  <X className="w-4 h-4 mr-2" /> Cancel
-                </Button>
-                <Button type="submit" disabled={createPage.isPending || updatePage.isPending}>
-                  {createPage.isPending || updatePage.isPending ? <><Spinner className="w-4 h-4 mr-2" />Saving...</> : (editingPage ? "Update Page" : "Create Page")}
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
       </div>
     </AdminLayout>
   );
