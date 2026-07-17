@@ -17,6 +17,8 @@ tags:
     description: User management
   - name: dashboard
     description: Dashboard statistics
+  - name: ai
+    description: AI content generation
 
 paths:
   /healthz:
@@ -136,7 +138,7 @@ paths:
           required: true
           schema:
             type: string
-            enum: [header, body, sidebar, footer]
+            enum: [header, body, sidebar, footer, frontCover, backCover]
       requestBody:
         required: true
         content:
@@ -324,6 +326,56 @@ paths:
               schema:
                 $ref: "#/components/schemas/DashboardStats"
 
+  /ai/generate-text:
+    post:
+      operationId: aiGenerateText
+      tags: [ai]
+      summary: Generate text content using AI (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiTextInput"
+      responses:
+        "200":
+          description: Generated text
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiTextResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /ai/generate-image:
+    post:
+      operationId: aiGenerateImage
+      tags: [ai]
+      summary: Generate an image using AI (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiImageInput"
+      responses:
+        "200":
+          description: Generated image URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiImageResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -418,7 +470,7 @@ components:
 
     Ebook:
       type: object
-      required: [id, title, subtitle, authorName, headerImageUrl, footerImageUrl, sidebarImageUrl, primaryColor, accentColor, updatedAt]
+      required: [id, title, subtitle, authorName, primaryColor, accentColor, updatedAt]
       properties:
         id:
           type: integer
@@ -435,6 +487,10 @@ components:
         sidebarImageUrl:
           type: ["string", "null"]
         footerImageUrl:
+          type: ["string", "null"]
+        frontCoverUrl:
+          type: ["string", "null"]
+        backCoverUrl:
           type: ["string", "null"]
         sidebarContent:
           type: ["string", "null"]
@@ -547,3 +603,37 @@ components:
           type: integer
         lastUpdated:
           type: ["string", "null"]
+
+    AiTextInput:
+      type: object
+      required: [prompt]
+      properties:
+        prompt:
+          type: string
+          description: The prompt to generate text from
+        systemPrompt:
+          type: string
+          description: Optional system context for the AI
+
+    AiTextResponse:
+      type: object
+      required: [text]
+      properties:
+        text:
+          type: string
+
+    AiImageInput:
+      type: object
+      required: [prompt]
+      properties:
+        prompt:
+          type: string
+          description: Description of the image to generate
+
+    AiImageResponse:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+          description: URL of the generated image

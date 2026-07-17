@@ -85,13 +85,17 @@ export interface Ebook {
   subtitle: string;
   authorName: string;
   /** @nullable */
-  headerImageUrl: string | null;
+  headerImageUrl?: string | null;
   /** @nullable */
   bodyImageUrl?: string | null;
   /** @nullable */
-  sidebarImageUrl: string | null;
+  sidebarImageUrl?: string | null;
   /** @nullable */
-  footerImageUrl: string | null;
+  footerImageUrl?: string | null;
+  /** @nullable */
+  frontCoverUrl?: string | null;
+  /** @nullable */
+  backCoverUrl?: string | null;
   /** @nullable */
   sidebarContent?: string | null;
   /** @nullable */
@@ -159,5 +163,26 @@ export interface DashboardStats {
   totalPages: number;
   /** @nullable */
   lastUpdated: string | null;
+}
+
+export interface AiTextInput {
+  /** The prompt to generate text from */
+  prompt: string;
+  /** Optional system context for the AI */
+  systemPrompt?: string;
+}
+
+export interface AiTextResponse {
+  text: string;
+}
+
+export interface AiImageInput {
+  /** Description of the image to generate */
+  prompt: string;
+}
+
+export interface AiImageResponse {
+  /** URL of the generated image */
+  url: string;
 }
 

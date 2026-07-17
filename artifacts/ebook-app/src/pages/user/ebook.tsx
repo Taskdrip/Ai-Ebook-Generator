@@ -2,14 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { useGetEbook, useListEbookPages, useUploadEbookImage, getGetEbookQueryKey } from "@workspace/api-client-react";
 import { UserLayout } from "@/components/layout/user-layout";
 import { Spinner } from "@/components/ui/spinner";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { ImagePlus } from "lucide-react";
+import { ImagePlus, Download, Pencil, Check } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 
-// Customizable Image Zone for users to override the base image
+// Customizable Image Zone for admins to swap images inline
 function CustomizableImage({ src, alt, className, section, isEditing, onUpload }: { 
   src: string | null | undefined, 
   alt: string, 
@@ -116,6 +115,11 @@ export default function EbookReader() {
     reader.readAsDataURL(file);
   };
 
+  const handleDownload = () => {
+    toast({ title: "Opening print dialog…", description: 'Select "Save as PDF" and enable Background Graphics for best results.' });
+    setTimeout(() => window.print(), 300);
+  };
+
   if (isLoadingEbook || isLoadingPages) {
     return (
       <UserLayout>
@@ -130,18 +134,39 @@ export default function EbookReader() {
     return <UserLayout><div className="p-8 text-center text-muted-foreground">Publication not available.</div></UserLayout>;
   }
 
-  // Very basic Markdown parser for rendering content (bold, italic, lists, paragraphs)
+  // Markdown renderer: bold, italic, headings, lists
   const renderContent = (content: string) => {
     return content.split('\n\n').map((paragraph, idx) => {
-      // Bold
+      // Heading
+      if (paragraph.startsWith('### ')) {
+        return <h4 key={idx} className="text-xl font-serif font-bold text-foreground mb-4 mt-6">{paragraph.slice(4)}</h4>;
+      }
+      if (paragraph.startsWith('## ')) {
+        return <h3 key={idx} className="text-2xl font-serif font-bold text-foreground mb-4 mt-8">{paragraph.slice(3)}</h3>;
+      }
+      if (paragraph.startsWith('# ')) {
+        return <h2 key={idx} className="text-3xl font-serif font-bold text-foreground mb-6 mt-8">{paragraph.slice(2)}</h2>;
+      }
+
       let html = paragraph.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-      // Italic
       html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
       
-      // Basic list rendering
-      if (html.startsWith('- ')) {
-        const items = html.split('\n').map(item => `<li class="ml-4 mb-2">${item.substring(2)}</li>`).join('');
+      // List
+      if (paragraph.trim().startsWith('- ')) {
+        const items = paragraph.trim().split('\n').filter(l => l.trim().startsWith('- ')).map(item => {
+          const text = item.slice(2).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>');
+          return `<li class="ml-4 mb-2">${text}</li>`;
+        }).join('');
         return <ul key={idx} className="list-disc pl-4 mb-6" dangerouslySetInnerHTML={{ __html: items }} />;
+      }
+
+      // Numbered list
+      if (/^\d+\./.test(paragraph.trim())) {
+        const items = paragraph.trim().split('\n').map(item => {
+          const text = item.replace(/^\d+\.\s*/, '').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>');
+          return `<li class="ml-4 mb-2">${text}</li>`;
+        }).join('');
+        return <ol key={idx} className="list-decimal pl-4 mb-6" dangerouslySetInnerHTML={{ __html: items }} />;
       }
       
       return <p key={idx} className="mb-6 leading-relaxed text-foreground/90" dangerouslySetInnerHTML={{ __html: html }} />;
@@ -150,19 +175,41 @@ export default function EbookReader() {
 
   return (
     <UserLayout>
-      {isAdmin && (
-        <div className="py-4 flex justify-end no-print">
-          <Button
-            variant={isEditingCustomImages ? "secondary" : "outline"}
-            size="sm"
-            onClick={() => setIsEditingCustomImages(!isEditingCustomImages)}
-          >
-            {isEditingCustomImages ? "Done Customizing" : "Customize My Copy"}
-          </Button>
+      {/* Toolbar — no-print */}
+      <div className="py-4 flex justify-between items-center no-print">
+        <div className="flex items-center gap-2">
+          {isAdmin && (
+            <Button
+              variant={isEditingCustomImages ? "secondary" : "outline"}
+              size="sm"
+              onClick={() => setIsEditingCustomImages(!isEditingCustomImages)}
+            >
+              {isEditingCustomImages ? <><Check className="w-4 h-4 mr-1" /> Done Editing</> : <><Pencil className="w-4 h-4 mr-1" /> Customize Images</>}
+            </Button>
+          )}
+        </div>
+        <Button onClick={handleDownload} size="sm" className="gap-2">
+          <Download className="w-4 h-4" />
+          Download PDF
+        </Button>
+      </div>
+
+      {/* ===== PRINT LAYOUT ===== */}
+
+      {/* Front Cover — full first page in print */}
+      {ebook.frontCoverUrl && (
+        <div className="print-page-cover print-break-after">
+          <img 
+            src={ebook.frontCoverUrl} 
+            alt="Front Cover" 
+            className="w-full h-full object-cover"
+            style={{ maxWidth: '100%', display: 'block' }}
+          />
         </div>
       )}
 
-      <div className="bg-card shadow-sm border border-border/50 max-w-5xl mx-auto w-full my-4 sm:my-8 overflow-hidden print:shadow-none print:border-none print:my-0">
+      {/* Main Ebook Body */}
+      <div className="bg-card shadow-sm border border-border/50 max-w-5xl mx-auto w-full my-4 sm:my-8 overflow-hidden print:shadow-none print:border-none print:my-0 print:max-w-none">
         
         {/* Header Image */}
         <CustomizableImage 
@@ -186,7 +233,7 @@ export default function EbookReader() {
               <p className="text-sm tracking-widest uppercase font-semibold text-primary/70">by {ebook.authorName}</p>
             </div>
 
-            {/* Body Image if present */}
+            {/* Body Image */}
             {ebook.bodyImageUrl && (
                <CustomizableImage 
                src={ebook.bodyImageUrl} 
@@ -216,14 +263,14 @@ export default function EbookReader() {
                   </div>
 
                   {page.imageUrl && (
-                    <img src={page.imageUrl} alt={page.title} className="w-full h-auto mt-12 rounded-md object-cover" />
+                    <img src={page.imageUrl} alt={page.title} className="w-full h-auto mt-12 rounded-md object-cover print-break-inside-avoid" />
                   )}
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Sidebar */}
+          {/* Sidebar — hidden in print */}
           <aside className="w-full md:w-72 lg:w-80 bg-muted/30 border-l border-border p-8 md:p-12 shrink-0 no-print">
             <CustomizableImage 
               src={ebook.sidebarImageUrl} 
@@ -262,8 +309,19 @@ export default function EbookReader() {
             </p>
           </div>
         </footer>
-
       </div>
+
+      {/* Back Cover — full last page in print */}
+      {ebook.backCoverUrl && (
+        <div className="print-page-cover print-break-before">
+          <img 
+            src={ebook.backCoverUrl} 
+            alt="Back Cover" 
+            className="w-full h-full object-cover"
+            style={{ maxWidth: '100%', display: 'block' }}
+          />
+        </div>
+      )}
     </UserLayout>
   );
 }

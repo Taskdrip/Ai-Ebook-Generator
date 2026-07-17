@@ -22,6 +22,8 @@ function formatEbook(e: typeof ebookTable.$inferSelect) {
     bodyImageUrl: e.bodyImageUrl,
     sidebarImageUrl: e.sidebarImageUrl,
     footerImageUrl: e.footerImageUrl,
+    frontCoverUrl: e.frontCoverUrl,
+    backCoverUrl: e.backCoverUrl,
     sidebarContent: e.sidebarContent,
     footerContent: e.footerContent,
     primaryColor: e.primaryColor,
@@ -86,8 +88,8 @@ router.patch("/", requireAdmin, async (req: AuthRequest, res) => {
 // POST /api/ebook/images/:section
 router.post("/images/:section", requireAdmin, async (req: AuthRequest, res) => {
   try {
-    const section = req.params["section"] as "header" | "body" | "sidebar" | "footer";
-    const validSections = ["header", "body", "sidebar", "footer"];
+    const section = req.params["section"] as "header" | "body" | "sidebar" | "footer" | "frontCover" | "backCover";
+    const validSections = ["header", "body", "sidebar", "footer", "frontCover", "backCover"];
     if (!validSections.includes(section)) {
       res.status(400).json({ error: "Invalid section" });
       return;
@@ -121,6 +123,8 @@ router.post("/images/:section", requireAdmin, async (req: AuthRequest, res) => {
         body: "bodyImageUrl",
         sidebar: "sidebarImageUrl",
         footer: "footerImageUrl",
+        frontCover: "frontCoverUrl",
+        backCover: "backCoverUrl",
       };
       const col = columnMap[section];
       if (col) {

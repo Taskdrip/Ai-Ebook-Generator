@@ -7,6 +7,8 @@ import {
   useCreateEbookPage,
   useUpdateEbookPage,
   useDeleteEbookPage,
+  useAiGenerateText,
+  useAiGenerateImage,
   getGetEbookQueryKey,
   getListEbookPagesQueryKey
 } from "@workspace/api-client-react";
@@ -17,17 +19,25 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Spinner } from "@/components/ui/spinner";
+import { Badge } from "@/components/ui/badge";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { ImagePlus, Plus, GripVertical, Trash2, Edit } from "lucide-react";
+import { ImagePlus, Plus, GripVertical, Trash2, Edit, Sparkles, Image as ImageIcon, X } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 
 // Helper component for Image Upload Zone
-function ImageUploadZone({ section, currentUrl, label, onUpload }: { 
-  section: "header" | "body" | "sidebar" | "footer", 
+function ImageUploadZone({ 
+  section, 
+  currentUrl, 
+  label, 
+  onUpload,
+  aspectClass = "min-h-[160px]"
+}: { 
+  section: "header" | "body" | "sidebar" | "footer" | "frontCover" | "backCover", 
   currentUrl: string | null | undefined, 
   label: string,
-  onUpload: (section: "header" | "body" | "sidebar" | "footer", file: File) => void 
+  onUpload: (section: "header" | "body" | "sidebar" | "footer" | "frontCover" | "backCover", file: File) => void,
+  aspectClass?: string
 }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -40,7 +50,7 @@ function ImageUploadZone({ section, currentUrl, label, onUpload }: {
   return (
     <div className="space-y-2">
       <Label>{label}</Label>
-      <div className="relative border-2 border-dashed border-border rounded-lg overflow-hidden bg-muted/20 flex flex-col items-center justify-center min-h-[160px] group transition-colors hover:border-primary/50">
+      <div className={`relative border-2 border-dashed border-border rounded-lg overflow-hidden bg-muted/20 flex flex-col items-center justify-center ${aspectClass} group transition-colors hover:border-primary/50`}>
         {currentUrl ? (
           <>
             <img src={currentUrl} alt={label} className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-40 transition-opacity" />
@@ -66,6 +76,57 @@ function ImageUploadZone({ section, currentUrl, label, onUpload }: {
   );
 }
 
+// AI Image Generator Panel
+function AiImagePanel({ onSelectImage }: { onSelectImage: (url: string) => void }) {
+  const { toast } = useToast();
+  const generateImage = useAiGenerateImage();
+  const [imagePrompt, setImagePrompt] = useState("");
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
+  const handleGenerate = () => {
+    if (!imagePrompt.trim()) return;
+    generateImage.mutate({ data: { prompt: imagePrompt } }, {
+      onSuccess: (data) => {
+        setPreviewUrl(data.url);
+        toast({ title: "Image generated!", description: "Click 'Use this image' to apply it." });
+      },
+      onError: (err) => {
+        toast({ variant: "destructive", title: "Generation failed", description: err.message });
+      }
+    });
+  };
+
+  return (
+    <div className="space-y-3 p-4 bg-muted/30 rounded-lg border">
+      <div className="flex items-center gap-2">
+        <Sparkles className="w-4 h-4 text-primary" />
+        <span className="text-sm font-semibold">AI Image Generator</span>
+        <Badge variant="secondary" className="text-xs">Hugging Face</Badge>
+      </div>
+      <div className="flex gap-2">
+        <Input 
+          placeholder="Describe the image (e.g. luxury gold jewellery flat lay on white)" 
+          value={imagePrompt}
+          onChange={e => setImagePrompt(e.target.value)}
+          onKeyDown={e => e.key === "Enter" && handleGenerate()}
+          className="flex-1 text-sm"
+        />
+        <Button size="sm" onClick={handleGenerate} disabled={generateImage.isPending || !imagePrompt.trim()}>
+          {generateImage.isPending ? <Spinner className="w-4 h-4" /> : "Generate"}
+        </Button>
+      </div>
+      {previewUrl && (
+        <div className="space-y-2">
+          <img src={previewUrl} alt="AI Generated" className="w-full max-h-48 object-contain rounded border bg-white" />
+          <Button size="sm" variant="outline" className="w-full" onClick={() => { onSelectImage(previewUrl); setPreviewUrl(null); setImagePrompt(""); }}>
+            <ImageIcon className="w-4 h-4 mr-2" /> Use this image for current section
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AdminEditor() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -78,6 +139,7 @@ export default function AdminEditor() {
   const createPage = useCreateEbookPage();
   const updatePage = useUpdateEbookPage();
   const deletePage = useDeleteEbookPage();
+  const generateText = useAiGenerateText();
 
   // Ebook Metadata state
   const [title, setTitle] = useState("");
@@ -119,13 +181,13 @@ export default function AdminEditor() {
     });
   };
 
-  const handleImageUpload = (section: "header" | "body" | "sidebar" | "footer", file: File) => {
+  const handleImageUpload = (section: "header" | "body" | "sidebar" | "footer" | "frontCover" | "backCover", file: File) => {
     const reader = new FileReader();
     reader.onload = (e) => {
       const base64 = e.target?.result as string;
       const base64Data = base64.split(",")[1];
       
-      const loadingToast = toast({ title: "Uploading image...", description: `Uploading to ${section}` });
+      const loadingToast = toast({ title: "Uploading image...", description: `Uploading ${section} image` });
       
       uploadImage.mutate({ section, data: { imageData: base64Data, mimeType: file.type } }, {
         onSuccess: () => {
@@ -148,12 +210,16 @@ export default function AdminEditor() {
   const [pageTitle, setPageTitle] = useState("");
   const [pageContent, setPageContent] = useState("");
   const [chapterNumber, setChapterNumber] = useState<number | "">("");
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [showAiPanel, setShowAiPanel] = useState(false);
 
   const openAddPage = () => {
     setEditingPage(null);
     setPageTitle("");
     setPageContent("");
     setChapterNumber(pages ? pages.length + 1 : 1);
+    setShowAiPanel(false);
+    setAiPrompt("");
     setIsPageDialogOpen(true);
   };
 
@@ -162,7 +228,24 @@ export default function AdminEditor() {
     setPageTitle(p.title);
     setPageContent(p.content);
     setChapterNumber(p.chapterNumber || "");
+    setShowAiPanel(false);
+    setAiPrompt("");
     setIsPageDialogOpen(true);
+  };
+
+  const handleAiGenerate = () => {
+    if (!aiPrompt.trim()) return;
+    const contextPrompt = `Write content for a chapter titled "${pageTitle || "this chapter"}" in The Jewellery Business Audit ebook.\n\nTopic/instructions: ${aiPrompt}`;
+    generateText.mutate({ data: { prompt: contextPrompt } }, {
+      onSuccess: (data) => {
+        setPageContent(prev => prev ? `${prev}\n\n${data.text}` : data.text);
+        setAiPrompt("");
+        toast({ title: "AI content generated", description: "Review and edit as needed." });
+      },
+      onError: (err) => {
+        toast({ variant: "destructive", title: "AI generation failed", description: err.message });
+      }
+    });
   };
 
   const handleSavePage = (e: React.FormEvent) => {
@@ -180,6 +263,9 @@ export default function AdminEditor() {
           toast({ title: "Page updated" });
           queryClient.invalidateQueries({ queryKey: getListEbookPagesQueryKey() });
           setIsPageDialogOpen(false);
+        },
+        onError: (err) => {
+          toast({ variant: "destructive", title: "Update failed", description: err.message });
         }
       });
     } else {
@@ -188,6 +274,9 @@ export default function AdminEditor() {
           toast({ title: "Page created" });
           queryClient.invalidateQueries({ queryKey: getListEbookPagesQueryKey() });
           setIsPageDialogOpen(false);
+        },
+        onError: (err) => {
+          toast({ variant: "destructive", title: "Create failed", description: err.message });
         }
       });
     }
@@ -222,7 +311,7 @@ export default function AdminEditor() {
             <p className="text-muted-foreground mt-1">Manage content, layout, and images for the publication.</p>
           </div>
           <Button onClick={handleSaveMetadata} disabled={updateEbook.isPending}>
-            {updateEbook.isPending ? "Saving..." : "Save Global Changes"}
+            {updateEbook.isPending ? <><Spinner className="w-4 h-4 mr-2" />Saving...</> : "Save Global Changes"}
           </Button>
         </div>
 
@@ -271,16 +360,59 @@ export default function AdminEditor() {
           </Card>
         </div>
 
+        {/* Cover Images */}
         <Card>
           <CardHeader>
-            <CardTitle>Images & Artwork</CardTitle>
-            <CardDescription>Upload visuals for different sections of the publication.</CardDescription>
+            <CardTitle>Ebook Covers</CardTitle>
+            <CardDescription>Upload front and back covers — these appear as the first and last pages when downloaded as PDF.</CardDescription>
+          </CardHeader>
+          <CardContent className="grid sm:grid-cols-2 gap-6">
+            <ImageUploadZone 
+              section="frontCover" 
+              label="Front Cover" 
+              currentUrl={ebook?.frontCoverUrl} 
+              onUpload={handleImageUpload} 
+              aspectClass="min-h-[280px]"
+            />
+            <ImageUploadZone 
+              section="backCover" 
+              label="Back Cover" 
+              currentUrl={ebook?.backCoverUrl} 
+              onUpload={handleImageUpload}
+              aspectClass="min-h-[280px]"
+            />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Interior Images & Artwork</CardTitle>
+            <CardDescription>Upload visuals for different sections of the publication interior.</CardDescription>
           </CardHeader>
           <CardContent className="grid sm:grid-cols-2 gap-6">
             <ImageUploadZone section="header" label="Header Hero" currentUrl={ebook?.headerImageUrl} onUpload={handleImageUpload} />
             <ImageUploadZone section="body" label="Body Primary" currentUrl={ebook?.bodyImageUrl} onUpload={handleImageUpload} />
             <ImageUploadZone section="sidebar" label="Sidebar Artwork" currentUrl={ebook?.sidebarImageUrl} onUpload={handleImageUpload} />
             <ImageUploadZone section="footer" label="Footer Imprint" currentUrl={ebook?.footerImageUrl} onUpload={handleImageUpload} />
+          </CardContent>
+        </Card>
+
+        {/* AI Image Generator */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-primary" />
+              AI Image Generator
+              <Badge variant="secondary">Hugging Face SDXL</Badge>
+            </CardTitle>
+            <CardDescription>Generate custom images with AI and upload them to any section above.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <AiImagePanel onSelectImage={(url) => {
+              // Copy generated URL to clipboard for manual use
+              navigator.clipboard?.writeText(url).catch(() => {});
+              toast({ title: "Generated image URL copied!", description: "You can also right-click the preview above to save and upload it." });
+            }} />
           </CardContent>
         </Card>
 
@@ -323,10 +455,10 @@ export default function AdminEditor() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon" onClick={() => openEditPage(page)}>
+                    <Button variant="ghost" size="icon" onClick={() => openEditPage(page)} title="Edit page">
                       <Edit className="w-4 h-4" />
                     </Button>
-                    <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10" onClick={() => handleDeletePage(page.id)}>
+                    <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10" onClick={() => handleDeletePage(page.id)} title="Delete page">
                       <Trash2 className="w-4 h-4" />
                     </Button>
                   </div>
@@ -343,7 +475,7 @@ export default function AdminEditor() {
 
         {/* Page Editor Dialog */}
         <Dialog open={isPageDialogOpen} onOpenChange={setIsPageDialogOpen}>
-          <DialogContent className="max-w-3xl h-[80vh] flex flex-col">
+          <DialogContent className="max-w-3xl h-[90vh] flex flex-col">
             <form onSubmit={handleSavePage} className="flex flex-col h-full">
               <DialogHeader>
                 <DialogTitle>{editingPage ? "Edit Page" : "Add Page"}</DialogTitle>
@@ -352,26 +484,62 @@ export default function AdminEditor() {
                 <div className="grid grid-cols-4 gap-4">
                   <div className="col-span-3 space-y-2">
                     <Label>Title</Label>
-                    <Input value={pageTitle} onChange={e => setPageTitle(e.target.value)} required />
+                    <Input value={pageTitle} onChange={e => setPageTitle(e.target.value)} required placeholder="Chapter title" />
                   </div>
                   <div className="col-span-1 space-y-2">
                     <Label>Chapter No.</Label>
                     <Input type="number" value={chapterNumber} onChange={e => setChapterNumber(e.target.value === "" ? "" : Number(e.target.value))} />
                   </div>
                 </div>
-                <div className="space-y-2 flex-1 flex flex-col h-full">
+
+                {/* AI Text Assistant */}
+                <div className="rounded-lg border bg-muted/20 p-3 space-y-3">
+                  <button 
+                    type="button"
+                    className="flex items-center gap-2 text-sm font-semibold text-primary w-full text-left"
+                    onClick={() => setShowAiPanel(!showAiPanel)}
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    AI Writing Assistant
+                    <Badge variant="outline" className="text-xs ml-auto">Groq · Llama 3.3</Badge>
+                    <span className="text-muted-foreground text-xs">{showAiPanel ? "▲" : "▼"}</span>
+                  </button>
+                  {showAiPanel && (
+                    <div className="space-y-2">
+                      <div className="flex gap-2">
+                        <Input
+                          placeholder="Describe what to write (e.g. 'tips for pricing handmade jewellery')"
+                          value={aiPrompt}
+                          onChange={e => setAiPrompt(e.target.value)}
+                          onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); handleAiGenerate(); }}}
+                          className="flex-1 text-sm"
+                        />
+                        <Button type="button" size="sm" onClick={handleAiGenerate} disabled={generateText.isPending || !aiPrompt.trim()}>
+                          {generateText.isPending ? <Spinner className="w-4 h-4" /> : "Generate"}
+                        </Button>
+                      </div>
+                      <p className="text-xs text-muted-foreground">AI content will be appended to the editor below. Always review before saving.</p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-2 flex-1 flex flex-col">
                   <Label>Content (Markdown supported)</Label>
                   <Textarea 
                     value={pageContent} 
                     onChange={e => setPageContent(e.target.value)} 
                     required 
                     className="flex-1 min-h-[300px] font-mono text-sm leading-relaxed"
+                    placeholder="Write your chapter content here, or use the AI assistant above..."
                   />
                 </div>
               </div>
-              <DialogFooter className="pt-4">
+              <DialogFooter className="pt-4 flex gap-2">
+                <Button type="button" variant="outline" onClick={() => setIsPageDialogOpen(false)}>
+                  <X className="w-4 h-4 mr-2" /> Cancel
+                </Button>
                 <Button type="submit" disabled={createPage.isPending || updatePage.isPending}>
-                  {createPage.isPending || updatePage.isPending ? "Saving..." : "Save Page"}
+                  {createPage.isPending || updatePage.isPending ? <><Spinner className="w-4 h-4 mr-2" />Saving...</> : (editingPage ? "Update Page" : "Create Page")}
                 </Button>
               </DialogFooter>
             </form>

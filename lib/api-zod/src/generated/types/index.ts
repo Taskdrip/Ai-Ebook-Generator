@@ -6,6 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './aiImageInput';
+export * from './aiImageResponse';
+export * from './aiTextInput';
+export * from './aiTextResponse';
 export * from './authResponse';
 export * from './dashboardStats';
 export * from './ebook';

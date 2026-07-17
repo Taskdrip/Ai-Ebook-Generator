@@ -12,13 +12,17 @@ export interface Ebook {
   subtitle: string;
   authorName: string;
   /** @nullable */
-  headerImageUrl: string | null;
+  headerImageUrl?: string | null;
   /** @nullable */
   bodyImageUrl?: string | null;
   /** @nullable */
-  sidebarImageUrl: string | null;
+  sidebarImageUrl?: string | null;
   /** @nullable */
-  footerImageUrl: string | null;
+  footerImageUrl?: string | null;
+  /** @nullable */
+  frontCoverUrl?: string | null;
+  /** @nullable */
+  backCoverUrl?: string | null;
   /** @nullable */
   sidebarContent?: string | null;
   /** @nullable */

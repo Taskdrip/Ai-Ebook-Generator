@@ -20,6 +20,10 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AiImageInput,
+  AiImageResponse,
+  AiTextInput,
+  AiTextResponse,
   AuthResponse,
   DashboardStats,
   Ebook,
@@ -509,7 +513,7 @@ export const useUpdateEbook = <TError = ErrorType<ErrorResponse>,
       return useMutation(getUpdateEbookMutationOptions(options));
     }
 
-export const getUploadEbookImageUrl = (section: 'header' | 'body' | 'sidebar' | 'footer',) => {
+export const getUploadEbookImageUrl = (section: 'header' | 'body' | 'sidebar' | 'footer' | 'frontCover' | 'backCover',) => {
 
 
 
@@ -520,7 +524,7 @@ export const getUploadEbookImageUrl = (section: 'header' | 'body' | 'sidebar' | 
 /**
  * @summary Upload image for a specific ebook section
  */
-export const uploadEbookImage = async (section: 'header' | 'body' | 'sidebar' | 'footer',
+export const uploadEbookImage = async (section: 'header' | 'body' | 'sidebar' | 'footer' | 'frontCover' | 'backCover',
     imageUploadInput: ImageUploadInput, options?: RequestInit): Promise<ImageUploadResponse> => {
 
   return customFetch<ImageUploadResponse>(getUploadEbookImageUrl(section),
@@ -537,8 +541,8 @@ export const uploadEbookImage = async (section: 'header' | 'body' | 'sidebar' | 
 
 
 export const getUploadEbookImageMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadEbookImage>>, TError,{section: 'header' | 'body' | 'sidebar' | 'footer';data: BodyType<ImageUploadInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof uploadEbookImage>>, TError,{section: 'header' | 'body' | 'sidebar' | 'footer';data: BodyType<ImageUploadInput>}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadEbookImage>>, TError,{section: 'header' | 'body' | 'sidebar' | 'footer' | 'frontCover' | 'backCover';data: BodyType<ImageUploadInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof uploadEbookImage>>, TError,{section: 'header' | 'body' | 'sidebar' | 'footer' | 'frontCover' | 'backCover';data: BodyType<ImageUploadInput>}, TContext> => {
 
 const mutationKey = ['uploadEbookImage'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -550,7 +554,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof uploadEbookImage>>, {section: 'header' | 'body' | 'sidebar' | 'footer';data: BodyType<ImageUploadInput>}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof uploadEbookImage>>, {section: 'header' | 'body' | 'sidebar' | 'footer' | 'frontCover' | 'backCover';data: BodyType<ImageUploadInput>}> = (props) => {
           const {section,data} = props ?? {};
 
           return  uploadEbookImage(section,data,requestOptions)
@@ -571,11 +575,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
  * @summary Upload image for a specific ebook section
  */
 export const useUploadEbookImage = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadEbookImage>>, TError,{section: 'header' | 'body' | 'sidebar' | 'footer';data: BodyType<ImageUploadInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadEbookImage>>, TError,{section: 'header' | 'body' | 'sidebar' | 'footer' | 'frontCover' | 'backCover';data: BodyType<ImageUploadInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof uploadEbookImage>>,
         TError,
-        {section: 'header' | 'body' | 'sidebar' | 'footer';data: BodyType<ImageUploadInput>},
+        {section: 'header' | 'body' | 'sidebar' | 'footer' | 'frontCover' | 'backCover';data: BodyType<ImageUploadInput>},
         TContext
       > => {
       return useMutation(getUploadEbookImageMutationOptions(options));
@@ -1239,4 +1243,146 @@ export function useGetDashboardStats<TData = Awaited<ReturnType<typeof getDashbo
 
 
 
+
+export const getAiGenerateTextUrl = () => {
+
+
+
+
+  return `/api/ai/generate-text`
+}
+
+/**
+ * @summary Generate text content using AI (admin only)
+ */
+export const aiGenerateText = async (aiTextInput: AiTextInput, options?: RequestInit): Promise<AiTextResponse> => {
+
+  return customFetch<AiTextResponse>(getAiGenerateTextUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(aiTextInput)
+  }
+);}
+
+
+
+
+
+export const getAiGenerateTextMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof aiGenerateText>>, TError,{data: BodyType<AiTextInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof aiGenerateText>>, TError,{data: BodyType<AiTextInput>}, TContext> => {
+
+const mutationKey = ['aiGenerateText'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof aiGenerateText>>, {data: BodyType<AiTextInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  aiGenerateText(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AiGenerateTextMutationResult = NonNullable<Awaited<ReturnType<typeof aiGenerateText>>>
+    export type AiGenerateTextMutationBody = BodyType<AiTextInput>
+    export type AiGenerateTextMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Generate text content using AI (admin only)
+ */
+export const useAiGenerateText = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof aiGenerateText>>, TError,{data: BodyType<AiTextInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof aiGenerateText>>,
+        TError,
+        {data: BodyType<AiTextInput>},
+        TContext
+      > => {
+      return useMutation(getAiGenerateTextMutationOptions(options));
+    }
+
+export const getAiGenerateImageUrl = () => {
+
+
+
+
+  return `/api/ai/generate-image`
+}
+
+/**
+ * @summary Generate an image using AI (admin only)
+ */
+export const aiGenerateImage = async (aiImageInput: AiImageInput, options?: RequestInit): Promise<AiImageResponse> => {
+
+  return customFetch<AiImageResponse>(getAiGenerateImageUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(aiImageInput)
+  }
+);}
+
+
+
+
+
+export const getAiGenerateImageMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof aiGenerateImage>>, TError,{data: BodyType<AiImageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof aiGenerateImage>>, TError,{data: BodyType<AiImageInput>}, TContext> => {
+
+const mutationKey = ['aiGenerateImage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof aiGenerateImage>>, {data: BodyType<AiImageInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  aiGenerateImage(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AiGenerateImageMutationResult = NonNullable<Awaited<ReturnType<typeof aiGenerateImage>>>
+    export type AiGenerateImageMutationBody = BodyType<AiImageInput>
+    export type AiGenerateImageMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Generate an image using AI (admin only)
+ */
+export const useAiGenerateImage = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof aiGenerateImage>>, TError,{data: BodyType<AiImageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof aiGenerateImage>>,
+        TError,
+        {data: BodyType<AiImageInput>},
+        TContext
+      > => {
+      return useMutation(getAiGenerateImageMutationOptions(options));
+    }
 

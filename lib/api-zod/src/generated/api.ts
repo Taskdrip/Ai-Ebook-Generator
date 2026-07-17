@@ -68,10 +68,12 @@ export const GetEbookResponse = zod.object({
   "title": zod.string(),
   "subtitle": zod.string(),
   "authorName": zod.string(),
-  "headerImageUrl": zod.string().nullable(),
+  "headerImageUrl": zod.string().nullish(),
   "bodyImageUrl": zod.string().nullish(),
-  "sidebarImageUrl": zod.string().nullable(),
-  "footerImageUrl": zod.string().nullable(),
+  "sidebarImageUrl": zod.string().nullish(),
+  "footerImageUrl": zod.string().nullish(),
+  "frontCoverUrl": zod.string().nullish(),
+  "backCoverUrl": zod.string().nullish(),
   "sidebarContent": zod.string().nullish(),
   "footerContent": zod.string().nullish(),
   "primaryColor": zod.string(),
@@ -98,10 +100,12 @@ export const UpdateEbookResponse = zod.object({
   "title": zod.string(),
   "subtitle": zod.string(),
   "authorName": zod.string(),
-  "headerImageUrl": zod.string().nullable(),
+  "headerImageUrl": zod.string().nullish(),
   "bodyImageUrl": zod.string().nullish(),
-  "sidebarImageUrl": zod.string().nullable(),
-  "footerImageUrl": zod.string().nullable(),
+  "sidebarImageUrl": zod.string().nullish(),
+  "footerImageUrl": zod.string().nullish(),
+  "frontCoverUrl": zod.string().nullish(),
+  "backCoverUrl": zod.string().nullish(),
   "sidebarContent": zod.string().nullish(),
   "footerContent": zod.string().nullish(),
   "primaryColor": zod.string(),
@@ -114,7 +118,7 @@ export const UpdateEbookResponse = zod.object({
  * @summary Upload image for a specific ebook section
  */
 export const UploadEbookImageParams = zod.object({
-  "section": zod.enum(['header', 'body', 'sidebar', 'footer'])
+  "section": zod.enum(['header', 'body', 'sidebar', 'footer', 'frontCover', 'backCover'])
 })
 
 export const UploadEbookImageBody = zod.object({
@@ -291,6 +295,31 @@ export const GetDashboardStatsResponse = zod.object({
   "ebookTitle": zod.string(),
   "totalPages": zod.number(),
   "lastUpdated": zod.string().nullable()
+})
+
+
+/**
+ * @summary Generate text content using AI (admin only)
+ */
+export const AiGenerateTextBody = zod.object({
+  "prompt": zod.string().describe('The prompt to generate text from'),
+  "systemPrompt": zod.string().optional().describe('Optional system context for the AI')
+})
+
+export const AiGenerateTextResponse = zod.object({
+  "text": zod.string()
+})
+
+
+/**
+ * @summary Generate an image using AI (admin only)
+ */
+export const AiGenerateImageBody = zod.object({
+  "prompt": zod.string().describe('Description of the image to generate')
+})
+
+export const AiGenerateImageResponse = zod.object({
+  "url": zod.string().describe('URL of the generated image')
 })
 
 

@@ -11,6 +11,8 @@ export const ebookTable = pgTable("ebook", {
   bodyImageUrl: text("body_image_url"),
   sidebarImageUrl: text("sidebar_image_url"),
   footerImageUrl: text("footer_image_url"),
+  frontCoverUrl: text("front_cover_url"),
+  backCoverUrl: text("back_cover_url"),
   sidebarContent: text("sidebar_content"),
   footerContent: text("footer_content"),
   primaryColor: text("primary_color").notNull().default("#8B6914"),
