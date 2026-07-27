@@ -37,13 +37,19 @@ async function resolveImageBuffer(url: string | null | undefined): Promise<Buffe
       const filepath = path.join(process.cwd(), "uploads", filename);
       if (fs.existsSync(filepath)) return fs.readFileSync(filepath);
     }
-    // Absolute URL fallback
+    // Absolute URL fallback — 12-second timeout to avoid hanging exports
     if (url.startsWith("http")) {
-      const res = await fetch(url);
-      if (res.ok) return Buffer.from(await res.arrayBuffer());
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        if (res.ok) return Buffer.from(await res.arrayBuffer());
+      } finally {
+        clearTimeout(timeout);
+      }
     }
   } catch {
-    // ignore
+    // ignore — missing image is not fatal
   }
   return null;
 }
@@ -216,6 +222,18 @@ async function buildEpub(ebook: any, pages: any[]): Promise<Buffer> {
   const hasBackCover = await addImage(ebook.backCoverUrl, "back-cover", "back-cover.jpg");
   const hasHeader = await addImage(ebook.headerImageUrl, "header-img", "header.jpg");
 
+  // Pre-fetch and embed chapter images so they work offline inside the EPUB
+  const chapterImageMap = new Map<number, string>(); // pageId → embedded filename
+  await Promise.all(
+    pages.map(async (page) => {
+      if (!page.imageUrl) return;
+      const chId = `ch-img-${page.id}`;
+      const chFile = `chapter-img-${page.id}.jpg`;
+      const added = await addImage(page.imageUrl, chId, chFile);
+      if (added) chapterImageMap.set(page.id, chFile);
+    })
+  );
+
   // Chapter HTML files
   const chapterManifest: string[] = [];
   const spine: string[] = [];
@@ -299,6 +317,12 @@ a{color:${ebook.primaryColor};text-decoration:none;}
     const id = `ch-${page.id}`;
     spine.push(id);
     chapterManifest.push(`<item id="${id}" href="chapter-${page.id}.xhtml" media-type="application/xhtml+xml"/>`);
+    const embeddedImgFile = chapterImageMap.get(page.id);
+    const chapterImgTag = embeddedImgFile
+      ? `<img src="images/${embeddedImgFile}" alt="${page.title}" style="width:100%;max-height:350px;object-fit:cover;border-radius:6px;margin:1.5em 0;"/>`
+      : page.imageUrl
+      ? `<img src="${page.imageUrl}" alt="${page.title}" style="width:100%;max-height:350px;object-fit:cover;border-radius:6px;margin:1.5em 0;"/>`
+      : "";
     oebps.file(
       `chapter-${page.id}.xhtml`,
       `<?xml version="1.0" encoding="UTF-8"?>
@@ -320,8 +344,8 @@ img{width:100%;max-height:350px;object-fit:cover;border-radius:6px;margin:1.5em 
 <body>
 ${page.chapterNumber ? `<div class="chapter-label">Chapter ${page.chapterNumber}</div>` : ""}
 <h2>${page.title}</h2>
+${chapterImgTag}
 ${markdownToHtml(page.content)}
-${page.imageUrl ? `<img src="${page.imageUrl}" alt="${page.title}"/>` : ""}
 </body>
 </html>`
     );
@@ -515,6 +539,24 @@ async function buildDocx(ebook: any, pages: any[]): Promise<Buffer> {
         spacing: { before: 200, after: 400 },
       })
     );
+
+    // Embed chapter image right after the chapter heading
+    const chImgBuf = await resolveImageBuffer(page.imageUrl);
+    if (chImgBuf) {
+      children.push(
+        new Paragraph({
+          children: [
+            new ImageRun({
+              data: chImgBuf,
+              transformation: { width: 480, height: 270 },
+              type: "jpg",
+            } as any),
+          ],
+          alignment: AlignmentType.CENTER,
+          spacing: { before: 200, after: 400 },
+        })
+      );
+    }
 
     // Parse and render content
     page.content.split("\n\n").forEach((block: string) => {
