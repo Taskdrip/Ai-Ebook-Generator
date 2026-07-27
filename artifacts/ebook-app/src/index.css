@@ -129,13 +129,75 @@
   }
 }
 
+/* ── Book Reader Layout (web) ─────────────────────────────────────────── */
+
+.book-reader {
+  background: #ede8e0;
+  padding: 48px 20px 64px;
+}
+
+/* Every page is a white "sheet" with book-style proportions */
+.book-page {
+  position: relative;
+  background: #fff;
+  max-width: 680px;
+  width: 100%;
+  margin: 0 auto 36px;
+  padding: 72px 88px 88px;
+  box-shadow: 0 4px 32px rgba(0,0,0,0.10), 0 1px 4px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.06);
+  min-height: 880px;
+  /* Subtle page-texture */
+  background-image: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(0,0,0,0.012) 100%);
+}
+
+/* Cover pages: full-bleed image, A5-ish aspect ratio */
+.book-page--cover {
+  padding: 0 !important;
+  min-height: 0;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+}
+
+/* Image-spread: full-bleed photo page */
+.book-page--image-spread {
+  padding: 0 !important;
+  min-height: 420px;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+}
+
+/* Title page: vertically centred */
+.book-page--title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Responsive: narrower screens get smaller gutters */
+@media (max-width: 640px) {
+  .book-reader {
+    padding: 24px 8px 40px;
+  }
+  .book-page {
+    padding: 40px 28px 52px;
+    min-height: 0;
+  }
+  .book-page--cover {
+    aspect-ratio: 2 / 3;
+  }
+}
+
+/* ── Print ──────────────────────────────────────────────────────────────── */
+
 @media print {
   @page {
-    margin: 1.8cm 2cm;
+    margin: 1.8cm 2.2cm;
     size: A4;
   }
 
-  /* Zero-margin pages for covers */
+  /* Zero-margin for front/back covers */
   @page :first {
     margin: 0;
   }
@@ -148,75 +210,65 @@
     color: black !important;
   }
 
-  /* ── Hide interactive chrome ── */
+  /* Hide interactive chrome */
   .no-print {
     display: none !important;
   }
 
-  /* ── Page-break helpers ── */
-  .print-break-before {
+  /* The book reader background becomes white */
+  .book-reader {
+    background: white !important;
+    padding: 0 !important;
+  }
+
+  /* Each book page becomes a print page */
+  .book-page {
     break-before: page;
     page-break-before: always;
-  }
-
-  .print-break-after {
-    break-after: page;
-    page-break-after: always;
-  }
-
-  .print-break-inside-avoid {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  /* ── Full-bleed cover pages ── */
-  .print-page-cover {
-    width: 100%;
-    height: 100vh;
-    max-height: 100vh;
-    overflow: hidden;
+    box-shadow: none !important;
+    border: none !important;
+    background: white !important;
+    background-image: none !important;
+    max-width: none !important;
+    width: 100% !important;
     margin: 0 !important;
-    padding: 0 !important;
-    display: block;
+    padding: 0 !important;       /* @page margins supply the gutter */
+    min-height: 0 !important;
   }
 
-  .print-page-cover img {
+  /* Cover pages: full-bleed — @page :first/:last remove page margin */
+  .book-page--cover {
+    aspect-ratio: unset !important;
+    height: 100vh !important;
+    overflow: hidden !important;
+  }
+
+  .book-page--cover img {
     width: 100% !important;
     height: 100% !important;
-    max-height: none !important;
     object-fit: cover !important;
-    display: block;
+    display: block !important;
   }
 
-  .contents-page {
-    page-break-before: always;
-    page-break-after: always;
+  /* Image spread in print */
+  .book-page--image-spread {
+    aspect-ratio: unset !important;
+    height: 60vh !important;
   }
 
-  /* ── Audit images: constrain height so they never fill a whole page ──
-     Images sit inline with the surrounding text and must not overflow.   */
+  /* Audit section images: constrain so they never fill a whole page */
   .audit-print-image {
     display: block;
     width: 100%;
     max-height: 220px !important;
     object-fit: cover;
-    border-radius: 6px;
-    margin: 0.8em 0 1.2em;
-    break-inside: avoid;
-    page-break-inside: avoid;
-    break-before: avoid;
-    page-break-before: avoid;
-    break-after: avoid;
-    page-break-after: avoid;
-  }
-
-  /* ── Audit header block (label + title + image) stays together ── */
-  .audit-header-block {
+    border-radius: 0;
+    margin: 0.8em 0 1.4em;
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
-  /* ── Prevent headings from stranding at the bottom of a page ── */
+  /* Prevent orphaned headings */
   h2, h3, h4 {
     break-after: avoid;
     page-break-after: avoid;
@@ -224,14 +276,9 @@
     page-break-inside: avoid;
   }
 
-  /* ── Lists and paragraphs: prefer not to break mid-element ── */
+  /* Widow/orphan control */
   p, li {
     orphans: 3;
     widows: 3;
-  }
-
-  /* ── Hide sidebar in print (already hidden via no-print on aside) ── */
-  aside {
-    display: none !important;
   }
 }
