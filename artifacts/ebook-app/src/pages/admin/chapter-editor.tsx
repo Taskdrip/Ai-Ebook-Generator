@@ -73,7 +73,7 @@ function TB({ icon, title, onClick }: { icon: React.ReactNode; title: string; on
 }
 
 /* ── Main Editor ───────────────────────────────────────────────────────── */
-export default function ChapterEditor() {
+export default function AuditEditor() {
   const params = useParams<{ id?: string }>();
   const pageId = params.id && params.id !== "new" ? parseInt(params.id) : null;
   const isNew = !pageId;
@@ -147,7 +147,7 @@ export default function ChapterEditor() {
   const handleAiGenerate = () => {
     if (!aiPrompt.trim()) return;
     generateText.mutate(
-      { data: { prompt: `Write content for a section titled "${title || "this chapter"}" in The Jewellery Business Audit ebook.\n\nSpecifics: ${aiPrompt}` } },
+      { data: { prompt: `Write content for a section titled "${title || "this audit"}" in The Jewellery Business Audit ebook.\n\nSpecifics: ${aiPrompt}` } },
       {
         onSuccess: (data) => {
           setContent((prev) => (prev ? `${prev}\n\n${data.text}` : data.text));
@@ -175,7 +175,7 @@ export default function ChapterEditor() {
     const onSuccess = () => {
       setIsSaved(true);
       queryClient.invalidateQueries({ queryKey: getListEbookPagesQueryKey() });
-      toast({ title: isNew ? "Chapter created!" : "Chapter updated!" });
+      toast({ title: isNew ? "Audit created!" : "Audit updated!" });
       setTimeout(() => setLocation("/admin/editor"), 800);
     };
     const onError = (err: any) =>
@@ -236,7 +236,7 @@ export default function ChapterEditor() {
               ) : isSaved ? (
                 "✓ Saved!"
               ) : (
-                <><Save className="w-4 h-4 mr-2" /> {isNew ? "Create Chapter" : "Update Chapter"}</>
+                <><Save className="w-4 h-4 mr-2" /> {isNew ? "Create Audit" : "Update Audit"}</>
               )}
             </Button>
           </div>
@@ -245,16 +245,16 @@ export default function ChapterEditor() {
         {/* ── Header meta ── */}
         <div className="grid grid-cols-[1fr_120px] gap-4 mb-6">
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground uppercase tracking-wider">Chapter Title</Label>
+            <Label className="text-xs text-muted-foreground uppercase tracking-wider">Audit Title</Label>
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Enter chapter title…"
+              placeholder="Enter audit title…"
               className="text-lg font-semibold border-0 border-b border-border rounded-none px-0 focus-visible:ring-0 focus-visible:border-primary bg-transparent"
             />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground uppercase tracking-wider">Chapter #</Label>
+            <Label className="text-xs text-muted-foreground uppercase tracking-wider">Audit #</Label>
             <Input
               type="number"
               value={chapterNumber}
@@ -280,7 +280,7 @@ export default function ChapterEditor() {
           {showAi && (
             <div className="px-4 pb-4 space-y-3 border-t border-primary/10">
               <p className="text-xs text-muted-foreground pt-3">
-                Describe what to write — the AI will generate professional content and append it to your chapter.
+                Describe what to write — the AI will generate professional content and append it to this audit.
               </p>
               <div className="flex gap-2">
                 <Input
@@ -332,7 +332,7 @@ export default function ChapterEditor() {
                 <div className="mb-8 pb-6 border-b border-border">
                   {chapterNumber && (
                     <span className="text-accent font-bold tracking-widest uppercase text-sm block mb-2">
-                      Chapter {chapterNumber}
+                      Audit {chapterNumber}
                     </span>
                   )}
                   <h2 className="text-3xl md:text-4xl font-serif font-bold text-primary">{title}</h2>
@@ -352,7 +352,7 @@ export default function ChapterEditor() {
               ref={textareaRef}
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              placeholder={`Start writing your chapter content here…\n\nTips:\n• Use **bold** and *italic* for emphasis\n• Use ## for headings, ### for sub-headings\n• Use - for bullet lists\n• Separate paragraphs with a blank line\n\nOr use the AI Assistant above to generate a first draft.`}
+              placeholder={`Start writing your audit content here…\n\nTips:\n• Use **bold** and *italic* for emphasis\n• Use ## for headings, ### for sub-headings\n• Use - for bullet lists\n• Separate paragraphs with a blank line\n\nOr use the AI Assistant above to generate a first draft.`}
               className="w-full min-h-[60vh] p-6 md:p-10 font-mono text-sm leading-relaxed resize-none focus:outline-none bg-card text-foreground placeholder:text-muted-foreground/50"
               spellCheck
               autoFocus={!isLoading}
@@ -376,7 +376,7 @@ export default function ChapterEditor() {
             ) : isSaved ? (
               "✓ Saved!"
             ) : (
-              <><Save className="w-4 h-4 mr-2" />{isNew ? "Create Chapter" : "Update Chapter"}</>
+              <><Save className="w-4 h-4 mr-2" />{isNew ? "Create Audit" : "Update Audit"}</>
             )}
           </Button>
         </div>

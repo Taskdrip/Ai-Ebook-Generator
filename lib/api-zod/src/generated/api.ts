@@ -132,7 +132,7 @@ export const UploadEbookImageResponse = zod.object({
 
 
 /**
- * @summary List all ebook pages/chapters
+ * @summary List all ebook pages and audit sections
  */
 export const ListEbookPagesResponseItem = zod.object({
   "id": zod.number(),

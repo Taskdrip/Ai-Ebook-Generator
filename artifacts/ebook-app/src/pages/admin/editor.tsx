@@ -353,11 +353,11 @@ export default function AdminEditor() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle>Chapters & Pages</CardTitle>
-              <CardDescription>Click Edit to open each chapter in a full-screen editor with AI assistance.</CardDescription>
+              <CardTitle>Audits & Book Sections</CardTitle>
+              <CardDescription>Click Edit to open each audit section in a full-screen editor with AI assistance.</CardDescription>
             </div>
             <Button size="sm" onClick={() => setLocation("/admin/editor/page/new")}>
-              <Plus className="w-4 h-4 mr-2" /> Add Chapter
+              <Plus className="w-4 h-4 mr-2" /> Add Audit
             </Button>
           </CardHeader>
           <CardContent>
@@ -368,7 +368,7 @@ export default function AdminEditor() {
                     <GripVertical className="w-5 h-5 text-muted-foreground cursor-grab active:cursor-grabbing shrink-0" />
                     <div className="min-w-0">
                       <h4 className="font-semibold text-foreground">
-                        {page.chapterNumber !== null && <span className="text-primary mr-2">Ch.{page.chapterNumber}</span>}
+                        {page.chapterNumber !== null && <span className="text-primary mr-2">Audit {page.chapterNumber}</span>}
                         {page.title}
                       </h4>
                       <p className="text-sm text-muted-foreground truncate max-w-sm">{page.content.substring(0, 90)}…</p>
@@ -381,9 +381,9 @@ export default function AdminEditor() {
                       className="gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={() => setLocation(`/admin/editor/page/${page.id}`)}
                     >
-                      <Edit className="w-3.5 h-3.5" /> Edit Chapter
+                      <Edit className="w-3.5 h-3.5" /> Edit Audit
                     </Button>
-                    <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => handleDeletePage(page.id)} title="Delete chapter">
+                    <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => handleDeletePage(page.id)} title="Delete audit">
                       <Trash2 className="w-4 h-4" />
                     </Button>
                   </div>
@@ -391,9 +391,9 @@ export default function AdminEditor() {
               ))}
               {pages?.length === 0 && (
                 <div className="text-center py-12 text-muted-foreground border rounded-lg bg-muted/10 border-dashed space-y-3">
-                  <p>No chapters yet. Add your first chapter to get started.</p>
+                  <p>No audit sections yet. Add your first audit to get started.</p>
                   <Button size="sm" variant="outline" onClick={() => setLocation("/admin/editor/page/new")}>
-                    <Plus className="w-4 h-4 mr-2" /> Add First Chapter
+                    <Plus className="w-4 h-4 mr-2" /> Add First Audit
                   </Button>
                 </div>
               )}

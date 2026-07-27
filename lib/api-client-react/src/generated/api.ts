@@ -594,7 +594,7 @@ export const getListEbookPagesUrl = () => {
 }
 
 /**
- * @summary List all ebook pages/chapters
+ * @summary List all ebook pages and audit sections
  */
 export const listEbookPages = async ( options?: RequestInit): Promise<EbookPage[]> => {
 
@@ -641,7 +641,7 @@ export type ListEbookPagesQueryError = ErrorType<unknown>
 
 
 /**
- * @summary List all ebook pages/chapters
+ * @summary List all ebook pages and audit sections
  */
 
 export function useListEbookPages<TData = Awaited<ReturnType<typeof listEbookPages>>, TError = ErrorType<unknown>>(

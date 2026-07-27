@@ -95,11 +95,11 @@ function buildHtml(ebook: any, pages: any[]): string {
   const pagesSections = pages
     .map(
       (page) => `
-    <section class="chapter">
-      ${page.chapterNumber ? `<div class="chapter-label">Chapter ${page.chapterNumber}</div>` : ""}
+    <section class="audit-section">
+      ${page.chapterNumber ? `<div class="audit-label">Audit ${page.chapterNumber}</div>` : ""}
       <h2>${page.title}</h2>
       ${markdownToHtml(page.content)}
-      ${page.imageUrl ? `<img src="${page.imageUrl}" alt="${page.title}" class="chapter-image"/>` : ""}
+      ${page.imageUrl ? `<img src="${page.imageUrl}" alt="${page.title}" class="audit-image"/>` : ""}
     </section>`
     )
     .join("\n");
@@ -130,17 +130,17 @@ function buildHtml(ebook: any, pages: any[]): string {
   .toc ol { list-style: none; padding: 0; counter-reset: toc-counter; }
   .toc li { padding: 0.5em 0; font-size: 1em; border-bottom: 1px dotted #ddd; display: flex; align-items: baseline; gap: 0.5em; }
   .toc li::before { counter-increment: toc-counter; content: counter(toc-counter); font-weight: 700; color: var(--accent); min-width: 2em; }
-  .chapter { page-break-before: always; padding: 4em 5em; max-width: 750px; margin: 0 auto; }
-  .chapter:first-of-type { page-break-before: avoid; }
-  .chapter-label { font-size: 0.75em; letter-spacing: 0.25em; text-transform: uppercase; font-weight: 700; color: var(--accent); margin-bottom: 0.75em; }
-  .chapter h2 { font-family: 'Playfair Display', Georgia, serif; font-size: 2em; color: var(--primary); line-height: 1.3; margin-bottom: 1.5em; border-bottom: 1px solid #e8e0d0; padding-bottom: 0.75em; }
-  .chapter h3 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.4em; color: #333; margin: 1.5em 0 0.75em; }
-  .chapter p { margin-bottom: 1.2em; text-align: justify; }
-  .chapter ul, .chapter ol { padding-left: 2em; margin-bottom: 1.2em; }
-  .chapter li { margin-bottom: 0.5em; }
-  .chapter strong { color: var(--primary); font-weight: 700; }
-  .chapter em { color: #555; font-style: italic; }
-  .chapter-image { width: 100%; max-height: 400px; object-fit: cover; border-radius: 8px; margin: 2em 0; }
+  .audit-section { page-break-before: always; padding: 4em 5em; max-width: 750px; margin: 0 auto; }
+  .audit-section:first-of-type { page-break-before: avoid; }
+  .audit-label { font-size: 0.75em; letter-spacing: 0.25em; text-transform: uppercase; font-weight: 700; color: var(--accent); margin-bottom: 0.75em; }
+  .audit-section h2 { font-family: 'Playfair Display', Georgia, serif; font-size: 2em; color: var(--primary); line-height: 1.3; margin-bottom: 1.5em; border-bottom: 1px solid #e8e0d0; padding-bottom: 0.75em; }
+  .audit-section h3 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.4em; color: #333; margin: 1.5em 0 0.75em; }
+  .audit-section p { margin-bottom: 1.2em; text-align: justify; }
+  .audit-section ul, .audit-section ol { padding-left: 2em; margin-bottom: 1.2em; }
+  .audit-section li { margin-bottom: 0.5em; }
+  .audit-section strong { color: var(--primary); font-weight: 700; }
+  .audit-section em { color: #555; font-style: italic; }
+  .audit-image { width: 100%; max-height: 400px; object-fit: cover; border-radius: 8px; margin: 2em 0; }
   .back-cover { page-break-before: always; width: 100%; height: 100vh; }
   .back-cover img { width: 100%; height: 100%; object-fit: cover; }
   @media print {
@@ -165,7 +165,7 @@ ${ebook.frontCoverUrl ? `<div class="cover"><img src="${ebook.frontCoverUrl}" al
 <div class="toc">
   <h2>Contents</h2>
   <ol>
-    ${pages.map((p) => `<li>${p.chapterNumber ? `Chapter ${p.chapterNumber} — ` : ""}${p.title}</li>`).join("\n    ")}
+    ${pages.map((p) => `<li>${p.chapterNumber ? `Audit ${p.chapterNumber} — ` : ""}${p.title}</li>`).join("\n    ")}
   </ol>
 </div>
 
@@ -222,19 +222,19 @@ async function buildEpub(ebook: any, pages: any[]): Promise<Buffer> {
   const hasBackCover = await addImage(ebook.backCoverUrl, "back-cover", "back-cover.jpg");
   const hasHeader = await addImage(ebook.headerImageUrl, "header-img", "header.jpg");
 
-  // Pre-fetch and embed chapter images so they work offline inside the EPUB
-  const chapterImageMap = new Map<number, string>(); // pageId → embedded filename
+  // Pre-fetch and embed audit images so they work offline inside the EPUB
+  const auditImageMap = new Map<number, string>(); // pageId → embedded filename
   await Promise.all(
     pages.map(async (page) => {
       if (!page.imageUrl) return;
-      const chId = `ch-img-${page.id}`;
-      const chFile = `chapter-img-${page.id}.jpg`;
-      const added = await addImage(page.imageUrl, chId, chFile);
-      if (added) chapterImageMap.set(page.id, chFile);
+      const auditId = `audit-img-${page.id}`;
+      const auditFile = `audit-img-${page.id}.jpg`;
+      const added = await addImage(page.imageUrl, auditId, auditFile);
+      if (added) auditImageMap.set(page.id, auditFile);
     })
   );
 
-  // Chapter HTML files
+  // Book section XHTML files
   const chapterManifest: string[] = [];
   const spine: string[] = [];
 
@@ -286,7 +286,7 @@ ${hasHeader ? `<img src="images/header.jpg" alt="Header"/>` : ""}
   const tocItems = pages
     .map(
       (p) =>
-        `<li><a href="chapter-${p.id}.xhtml">${p.chapterNumber ? `Chapter ${p.chapterNumber} — ` : ""}${p.title}</a></li>`
+        `<li><a href="chapter-${p.id}.xhtml">${p.chapterNumber ? `Audit ${p.chapterNumber} — ` : ""}${p.title}</a></li>`
     )
     .join("\n    ");
   oebps.file(
@@ -317,7 +317,7 @@ a{color:${ebook.primaryColor};text-decoration:none;}
     const id = `ch-${page.id}`;
     spine.push(id);
     chapterManifest.push(`<item id="${id}" href="chapter-${page.id}.xhtml" media-type="application/xhtml+xml"/>`);
-    const embeddedImgFile = chapterImageMap.get(page.id);
+    const embeddedImgFile = auditImageMap.get(page.id);
     const chapterImgTag = embeddedImgFile
       ? `<img src="images/${embeddedImgFile}" alt="${page.title}" style="width:100%;max-height:350px;object-fit:cover;border-radius:6px;margin:1.5em 0;"/>`
       : page.imageUrl
@@ -331,7 +331,7 @@ a{color:${ebook.primaryColor};text-decoration:none;}
 <head><title>${page.title}</title>
 <style>
 body{font-family:Georgia,serif;font-size:1em;line-height:1.8;color:#1a1a1a;padding:2em;max-width:700px;margin:0 auto;}
-.chapter-label{font-size:0.75em;letter-spacing:0.2em;text-transform:uppercase;font-weight:bold;color:${ebook.accentColor};margin-bottom:0.5em;}
+.audit-label{font-size:0.75em;letter-spacing:0.2em;text-transform:uppercase;font-weight:bold;color:${ebook.accentColor};margin-bottom:0.5em;}
 h2{font-size:1.8em;color:${ebook.primaryColor};margin-bottom:1em;line-height:1.3;}
 h3{font-size:1.3em;color:#333;margin:1.5em 0 0.75em;}
 p{margin-bottom:1.2em;text-align:justify;}
@@ -342,7 +342,7 @@ img{width:100%;max-height:350px;object-fit:cover;border-radius:6px;margin:1.5em 
 </style>
 </head>
 <body>
-${page.chapterNumber ? `<div class="chapter-label">Chapter ${page.chapterNumber}</div>` : ""}
+${page.chapterNumber ? `<div class="audit-label">Audit ${page.chapterNumber}</div>` : ""}
 <h2>${page.title}</h2>
 ${chapterImgTag}
 ${markdownToHtml(page.content)}
@@ -371,7 +371,7 @@ ${markdownToHtml(page.content)}
     .map(
       (p, i) => `
     <navPoint id="nav-${p.id}" playOrder="${i + 3}">
-      <navLabel><text>${p.chapterNumber ? `Chapter ${p.chapterNumber}: ` : ""}${p.title}</text></navLabel>
+      <navLabel><text>${p.chapterNumber ? `Audit ${p.chapterNumber}: ` : ""}${p.title}</text></navLabel>
       <content src="chapter-${p.id}.xhtml"/>
     </navPoint>`
     )
@@ -505,7 +505,7 @@ async function buildDocx(ebook: any, pages: any[]): Promise<Buffer> {
         children: [
           new TextRun({ text: `${i + 1}. `, bold: true, color: accentHex }),
           new TextRun({
-            text: page.chapterNumber ? `Chapter ${page.chapterNumber} — ${page.title}` : page.title,
+            text: page.chapterNumber ? `Audit ${page.chapterNumber} — ${page.title}` : page.title,
           }),
         ],
         spacing: { after: 160 },
@@ -514,14 +514,14 @@ async function buildDocx(ebook: any, pages: any[]): Promise<Buffer> {
   });
   children.push(new Paragraph({ children: [new PageBreak()] }));
 
-  // Chapters
+  // Audits and book sections
   for (const page of pages) {
     if (page.chapterNumber) {
       children.push(
         new Paragraph({
           children: [
             new TextRun({
-              text: `Chapter ${page.chapterNumber}`,
+              text: `Audit ${page.chapterNumber}`,
               bold: true,
               size: 22,
               color: accentHex,
@@ -540,7 +540,7 @@ async function buildDocx(ebook: any, pages: any[]): Promise<Buffer> {
       })
     );
 
-    // Embed chapter image right after the chapter heading
+    // Embed audit image right after the section heading
     const chImgBuf = await resolveImageBuffer(page.imageUrl);
     if (chImgBuf) {
       children.push(
@@ -584,7 +584,7 @@ async function buildDocx(ebook: any, pages: any[]): Promise<Buffer> {
       }
     });
 
-    // Page break between chapters
+    // Page break between book sections
     children.push(new Paragraph({ children: [new PageBreak()] }));
   }
 

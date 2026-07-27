@@ -5,7 +5,7 @@ import { Download, ArrowLeft } from "lucide-react";
 /**
  * Download page — guides the user to use the ebook reader's built-in
  * "Download PDF" button which triggers window.print() directly on the
- * fully-rendered page (including covers, chapters, and footer).
+ * fully-rendered page (including covers, audits, and footer).
  */
 export default function EbookDownload() {
   const [, setLocation] = useLocation();

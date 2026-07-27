@@ -164,7 +164,7 @@ export default function AdminDashboard() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold font-sans">{stats.totalPages}</div>
-              <p className="text-xs text-muted-foreground mt-1">Active chapters/pages</p>
+              <p className="text-xs text-muted-foreground mt-1">Active audits/pages</p>
             </CardContent>
           </Card>
           <Card>
@@ -232,7 +232,7 @@ export default function AdminDashboard() {
               ))}
             </div>
             <p className="text-xs text-muted-foreground mt-4">
-              EPUB and DOCX include all chapter images. For PDF, use browser print → Save as PDF with Background Graphics enabled.
+              EPUB and DOCX include all audit images. For PDF, use browser print → Save as PDF with Background Graphics enabled.
             </p>
           </CardContent>
         </Card>

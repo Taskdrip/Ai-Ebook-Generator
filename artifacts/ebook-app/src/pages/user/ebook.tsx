@@ -241,6 +241,21 @@ export default function EbookReader() {
               <p className="text-sm tracking-widest uppercase font-semibold text-primary/70">by {ebook.authorName}</p>
             </div>
 
+            {/* Contents — a dedicated book front-matter page */}
+            <section className="contents-page mb-16 print-break-after print-break-inside-avoid">
+              <h2 className="text-3xl font-serif font-bold text-primary border-b-2 border-accent pb-3 mb-6">
+                Contents
+              </h2>
+              <ol className="space-y-3 list-none p-0 m-0">
+                {pages?.map((page, idx) => (
+                  <li key={page.id} className="flex items-baseline gap-3 text-base font-serif">
+                    <span className="font-bold text-accent min-w-7">{idx + 1}.</span>
+                    <span>{page.chapterNumber ? `Audit ${page.chapterNumber} — ` : ""}{page.title}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
             {/* Body Image */}
             {ebook.bodyImageUrl && (
                <CustomizableImage 
@@ -253,16 +268,16 @@ export default function EbookReader() {
              />
             )}
 
-            {/* Pages / Chapters */}
+            {/* Book sections */}
             <div className="prose prose-stone dark:prose-invert max-w-none prose-headings:font-serif">
               {pages?.map((page, idx) => (
                 <div key={page.id} className={`mb-24 ${idx > 0 ? 'print-break-before pt-8' : ''}`}>
-                  {/* Chapter header + image grouped — kept together in print so the image
+                  {/* Audit header + image grouped — kept together in print so the image
                       never floats to its own page. Image is capped to 220px in print CSS. */}
-                  <div className="chapter-header-block mb-8">
+                  <div className="audit-header-block mb-8">
                     {page.chapterNumber && (
                       <span className="text-accent font-bold tracking-widest uppercase text-sm mb-2 block">
-                        Chapter {page.chapterNumber}
+                        Audit {page.chapterNumber}
                       </span>
                     )}
                     <h3 className="text-3xl font-serif font-bold text-foreground mb-4">{page.title}</h3>
@@ -271,7 +286,7 @@ export default function EbookReader() {
                       <img
                         src={page.imageUrl}
                         alt={page.title}
-                        className="chapter-print-image w-full max-h-72 rounded-md object-cover mt-2 mb-6"
+                        className="audit-print-image w-full max-h-72 rounded-md object-cover mt-2 mb-6"
                       />
                     )}
                   </div>

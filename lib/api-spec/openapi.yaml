@@ -163,7 +163,7 @@ paths:
     get:
       operationId: listEbookPages
       tags: [ebook]
-      summary: List all ebook pages/chapters
+      summary: List all ebook pages and audit sections
       responses:
         "200":
           description: List of pages

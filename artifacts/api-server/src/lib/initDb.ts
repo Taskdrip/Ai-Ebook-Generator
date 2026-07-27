@@ -9,7 +9,7 @@ const DEFAULT_ADMIN_PASSWORD = "admin123";
 const DEFAULT_USER_EMAIL = "user@jewelleryaudit.com";
 const DEFAULT_USER_PASSWORD = "user123";
 
-// High-quality Unsplash images per chapter (keyed by sortOrder)
+// High-quality Unsplash images per book section (keyed by sortOrder)
 const CHAPTER_IMAGES: Record<number, string> = {
   1:  "https://images.unsplash.com/photo-1602173574767-37ac01994b2a?w=1200&q=80", // Dedication — gold jewellery flatlay
   2:  "https://images.unsplash.com/photo-1518893883800-45cd0954574b?w=1200&q=80", // Foreword — sunrise/journey
@@ -30,6 +30,16 @@ const CHAPTER_IMAGES: Record<number, string> = {
 // Real uploaded cover images (served from local uploads directory)
 const FRONT_COVER_URL = "/api/uploads/front-cover.jpg";
 const BACK_COVER_URL  = "/api/uploads/back-cover.jpg";
+
+// The publication is organized as audits, not chapters. Normalize seeded and
+// legacy copy so the terminology stays consistent in the reader and exports.
+function normalizeAuditLanguage(content: string): string {
+  return content
+    .replace(/\bChapters\b/g, "Audits")
+    .replace(/\bchapters\b/g, "audits")
+    .replace(/\bChapter\b/g, "Audit")
+    .replace(/\bchapter\b/g, "audit");
+}
 
 const EBOOK_PAGES = [
   {
@@ -774,26 +784,26 @@ export async function initDb(): Promise<void> {
       await db.insert(ebookPagesTable).values({
         chapterNumber: page.chapterNumber,
         title: page.title,
-        content: page.content,
+        content: normalizeAuditLanguage(page.content),
         sortOrder: page.sortOrder,
         imageUrl: CHAPTER_IMAGES[page.sortOrder] ?? null,
       }).onConflictDoNothing();
     }
 
-    logger.info(`Ebook and ${EBOOK_PAGES.length} chapters seeded`);
+    logger.info(`Ebook and ${EBOOK_PAGES.length} book sections seeded`);
   } else {
     // ── Always ensure images are populated on existing installations ──
 
-    // 1. Set front/back cover if missing
+    // 1. Keep the uploaded front/back covers canonical on existing installs.
     const [ebookRecord] = await db.select().from(ebookTable).limit(1);
-    if (ebookRecord && !ebookRecord.frontCoverUrl) {
+    if (ebookRecord && (ebookRecord.frontCoverUrl !== FRONT_COVER_URL || ebookRecord.backCoverUrl !== BACK_COVER_URL)) {
       await db.update(ebookTable)
         .set({ frontCoverUrl: FRONT_COVER_URL, backCoverUrl: BACK_COVER_URL })
         .where(eq(ebookTable.id, ebookRecord.id));
       logger.info("Cover images set on existing ebook record");
     }
 
-    // 2. Update any chapter that still has imageUrl = NULL
+    // 2. Update any section that still has a missing image or legacy wording.
     const existingPages = await db
       .select({ id: ebookPagesTable.id, sortOrder: ebookPagesTable.sortOrder, content: ebookPagesTable.content })
       .from(ebookPagesTable);
@@ -802,13 +812,15 @@ export async function initDb(): Promise<void> {
     for (const page of existingPages) {
       const imageUrl = CHAPTER_IMAGES[page.sortOrder];
       const matchedSeed = EBOOK_PAGES.find(p => p.sortOrder === page.sortOrder);
-      const updates: Record<string, string> = {};
+      const updates: Partial<typeof ebookPagesTable.$inferInsert> = {};
 
-      if (imageUrl) updates.image_url = imageUrl;
+      if (imageUrl) updates.imageUrl = imageUrl;
       // Also update enriched content if the stored content is shorter (old seed)
       if (matchedSeed && page.content.length < matchedSeed.content.length - 50) {
-        updates.content = matchedSeed.content;
+        updates.content = normalizeAuditLanguage(matchedSeed.content);
       }
+      const normalizedContent = normalizeAuditLanguage(page.content);
+      if (normalizedContent !== page.content) updates.content = normalizedContent;
 
       if (Object.keys(updates).length > 0) {
         await db.update(ebookPagesTable)

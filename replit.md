@@ -41,9 +41,9 @@ Required env: `DATABASE_URL` (auto-provisioned), `SESSION_SECRET` (set as secret
 ### Frontend
 - `/login` — login page
 - `/admin` — admin dashboard (stats)
-- `/admin/editor` — ebook editor (images, text, chapters, AI tools)
-- `/admin/editor/page/:id` — full-screen chapter editor with AI writing assistant + preview mode
-- `/admin/editor/page/new` — create new chapter
+- `/admin/editor` — ebook editor (covers, images, text, audits, AI tools)
+- `/admin/editor/page/:id` — full-screen audit editor with AI writing assistant + preview mode
+- `/admin/editor/page/new` — create new audit section
 - `/admin/users` — user management
 - `/ebook` — ebook reader for users (+ PDF download + Export button)
 - `/ebook/convert` — export hub (PDF, EPUB/Kindle, DOCX, HTML)
@@ -63,8 +63,8 @@ Required env: `DATABASE_URL` (auto-provisioned), `SESSION_SECRET` (set as secret
 - JWT stored in `localStorage` under key `jba_token`; attached via `setAuthTokenGetter` in the custom fetch client
 - Images uploaded as base64, stored to disk under `uploads/`, served statically at `/api/uploads/`
 - PDF download uses `window.print()` with print-specific CSS — no external PDF library needed
-- EPUB generation: manual EPUB 3 structure built with JSZip (no external epub library needed); includes TOC, covers, styled chapters
-- DOCX generation: uses `docx` npm package; embeds cover images, styles, and full chapter content
+- EPUB generation: manual EPUB 3 structure built with JSZip (no external epub library needed); includes contents, covers, and styled audit sections
+- DOCX generation: uses `docx` npm package; embeds front/back covers, styles, and full audit content
 - HTML export: fully self-contained file with embedded Google Fonts, brand colors, and page-break CSS
 - AI text: Groq API (model: llama-3.3-70b-versatile) — fast, high quality for jewellery business content
 - AI image: Hugging Face Inference API (model: stabilityai/stable-diffusion-xl-base-1.0)

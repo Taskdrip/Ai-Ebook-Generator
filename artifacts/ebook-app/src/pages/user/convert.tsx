@@ -41,7 +41,7 @@ const FORMATS: FormatOption[] = [
     id: "epub",
     icon: <BookOpen className="w-7 h-7" />,
     label: "EPUB (Kindle / e-readers)",
-    description: "Standard format for Amazon KDP, Apple Books, Kobo, and all major e-reader platforms. Includes covers, TOC, and styled chapters.",
+    description: "Standard format for Amazon KDP, Apple Books, Kobo, and all major e-reader platforms. Includes covers, contents, and professionally structured audits.",
     badge: "Amazon KDP ready",
     badgeColor: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
   },
@@ -152,7 +152,7 @@ export default function ConvertPage() {
         <div className="flex items-start gap-3 p-4 rounded-xl bg-primary/5 border border-primary/20">
           <Sparkles className="w-5 h-5 text-primary mt-0.5 shrink-0" />
           <p className="text-sm text-muted-foreground">
-            All exports use your ebook's brand colours, professional typography, front &amp; back covers, and full chapter structure — ready to upload to Amazon KDP or share directly.
+            All exports use your ebook's brand colours, professional typography, front &amp; back covers, and full book structure — ready to upload to Amazon KDP or share directly.
           </p>
         </div>
 
