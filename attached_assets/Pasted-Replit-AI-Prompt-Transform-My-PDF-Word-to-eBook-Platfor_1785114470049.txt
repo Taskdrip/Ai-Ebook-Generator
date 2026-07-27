@@ -1,0 +1,536 @@
+Replit AI Prompt — Transform My PDF & Word to eBook Platform into a World-Class Publishing Engine
+
+You are an elite team consisting of a senior ebook publishing engineer, typography expert, PDF rendering specialist, EPUB architect, UX designer, AI engineer, and full-stack SaaS developer.
+
+Your mission is to completely redesign and refactor my existing application into the best AI-powered ebook publishing platform in the world, producing publication-ready ebooks that meet the quality standards expected by Amazon Kindle Direct Publishing (KDP), Apple Books, Kobo, Google Play Books, and other major digital bookstores.
+
+The application must prioritize professional typography, intelligent document analysis, clean layouts, accessibility, and standards-compliant output over simply converting files.
+
+---
+
+Primary Objective
+
+Users should be able to upload:
+
+- Microsoft Word (.docx)
+- PDF
+- Markdown
+- Rich Text
+- HTML
+
+The application should intelligently analyze the document, repair formatting issues where appropriate, and generate polished ebook formats including:
+
+- EPUB 3
+- Kindle-compatible formats where supported by current publishing workflows
+- Print-ready PDF
+- MOBI only if required for legacy compatibility
+
+The final output should resemble professionally typeset books rather than converted documents.
+
+---
+
+AI Document Analysis
+
+Before conversion, automatically analyze:
+
+- Heading hierarchy
+- Paragraph structure
+- Font inconsistencies
+- Blank pages
+- Duplicate pages
+- Blank paragraphs
+- Extra line breaks
+- Incorrect page breaks
+- Hidden formatting
+- Large whitespace blocks
+- Table formatting
+- Images
+- Footnotes
+- Hyperlinks
+- Lists
+- Captions
+- Code blocks
+- Quotes
+- Tables of contents
+
+Generate a quality report before processing.
+
+---
+
+Intelligent Cleanup Engine
+
+Automatically detect and fix:
+
+Duplicate blank pages
+
+Multiple empty paragraphs
+
+Broken page numbering
+
+Incorrect margins
+
+Unnecessary page breaks
+
+Double spaces
+
+Triple spaces
+
+Broken line breaks
+
+Header/footer inconsistencies
+
+Orphan lines
+
+Widow lines
+
+Incorrect chapter spacing
+
+Misaligned images
+
+Improper indentation
+
+Inconsistent fonts
+
+Invalid hyperlinks
+
+Broken table layouts
+
+Missing image alt text (where practical)
+
+Produce a clean publishing-ready document before export.
+
+---
+
+Professional Typography
+
+Apply modern publishing standards.
+
+Use:
+
+Consistent heading hierarchy
+
+Balanced line spacing
+
+Comfortable paragraph spacing
+
+Proper first-line indentation where appropriate
+
+Professional margins
+
+Optimal line length
+
+Automatic hyphenation where supported
+
+Consistent chapter titles
+
+Balanced white space
+
+Elegant section dividers
+
+Readable font pairings
+
+Automatic ligature support where available
+
+Smart quotation marks
+
+Proper em dash and en dash usage
+
+Correct punctuation spacing
+
+Avoid rivers of whitespace.
+
+Avoid awkward page breaks.
+
+Maintain visual rhythm throughout the book.
+
+---
+
+Professional Chapter Design
+
+Automatically generate elegant chapter pages.
+
+Include:
+
+Large chapter numbers
+
+Beautiful typography
+
+Decorative separators
+
+Optional chapter illustrations
+
+Balanced spacing
+
+Consistent branding
+
+No unnecessary blank pages.
+
+---
+
+Intelligent Page Breaking
+
+Never insert empty pages unless explicitly required by the selected publishing format.
+
+Ensure:
+
+Chapters begin correctly.
+
+No accidental blank pages.
+
+No isolated headings.
+
+No single lines stranded at page boundaries.
+
+No oversized whitespace.
+
+Optimize pagination dynamically.
+
+---
+
+Image Processing
+
+Automatically:
+
+Enhance image quality without inventing content
+
+Resize proportionally
+
+Compress efficiently
+
+Maintain aspect ratio
+
+Center images appropriately
+
+Wrap text where suitable
+
+Detect low-resolution images and warn the user
+
+Generate optimized versions for digital reading
+
+Maintain print-safe versions for PDF
+
+---
+
+Automatic Table of Contents
+
+Generate a clickable TOC using heading hierarchy.
+
+Support:
+
+Nested chapters
+
+Subsections
+
+Clickable navigation
+
+Back-to-top links where appropriate
+
+EPUB navigation document
+
+---
+
+Professional Themes
+
+Include multiple professionally designed templates.
+
+Examples:
+
+Modern Business
+
+Novel
+
+Academic
+
+Biography
+
+Children's Book
+
+Technical Manual
+
+Cookbook
+
+Magazine
+
+Minimalist
+
+Luxury Hardcover Style
+
+Corporate Report
+
+Users should preview themes before export.
+
+---
+
+Live Preview
+
+Provide a realistic page-flipping preview.
+
+Support:
+
+Desktop
+
+Tablet
+
+Mobile
+
+Kindle-size preview
+
+EPUB preview
+
+Print preview
+
+Zoom
+
+Search
+
+Navigation pane
+
+---
+
+Publishing Compliance
+
+Validate output against current industry standards.
+
+Warn users about:
+
+Oversized images
+
+Unsupported fonts
+
+Accessibility issues
+
+Broken links
+
+Improper metadata
+
+Table structure issues
+
+Invalid EPUB structure
+
+Missing cover
+
+Missing author metadata
+
+Missing ISBN field (optional)
+
+Missing publisher information
+
+Generate a pre-publication checklist before download.
+
+---
+
+Metadata Editor
+
+Allow editing of:
+
+Title
+
+Subtitle
+
+Author
+
+Publisher
+
+Description
+
+Keywords
+
+ISBN
+
+Language
+
+Publication Date
+
+Copyright
+
+Categories
+
+Series
+
+Edition
+
+Cover Credits
+
+Embed metadata into supported output formats.
+
+---
+
+AI Cover Generator (Optional)
+
+Allow users to generate or upload covers.
+
+Support:
+
+Hardcover preview
+
+Paperback preview
+
+eBook cover preview
+
+Spine calculation where applicable
+
+Safe zones
+
+Bleed guides
+
+Thumbnail optimization
+
+---
+
+Accessibility
+
+Support:
+
+Semantic heading structure
+
+Image alt text fields
+
+Navigation landmarks
+
+Logical reading order
+
+Accessible EPUB output
+
+High-contrast previews
+
+Keyboard navigation
+
+---
+
+Export Quality
+
+Generate:
+
+Optimized EPUB
+
+Kindle-compatible package where applicable
+
+Print-ready PDF
+
+High-resolution PDF
+
+Compressed PDF
+
+Archive package
+
+Every exported file should pass structural validation before download.
+
+---
+
+Batch Processing
+
+Support converting multiple books simultaneously.
+
+Queue management
+
+Progress indicators
+
+Retry failed jobs
+
+Export history
+
+---
+
+User Dashboard
+
+Include:
+
+Recent Projects
+
+Drafts
+
+Published Exports
+
+Conversion History
+
+Storage Usage
+
+Favorite Templates
+
+Analytics
+
+Export Statistics
+
+---
+
+Performance
+
+Large documents (500–1000+ pages) should process efficiently.
+
+Implement:
+
+Background processing
+
+Progress tracking
+
+Chunked rendering
+
+Memory optimization
+
+Caching
+
+Automatic recovery after interruptions
+
+---
+
+Modern UI
+
+Create a premium publishing experience.
+
+Use:
+
+Glassmorphism where appropriate
+
+Elegant typography
+
+Smooth animations
+
+Professional icons
+
+Responsive layouts
+
+Drag-and-drop uploads
+
+Dark and light modes
+
+Accessible controls
+
+Minimal distractions
+
+The interface should feel comparable to leading creative software.
+
+---
+
+Code Quality
+
+Refactor the application using clean architecture.
+
+Implement:
+
+Reusable components
+
+Modular services
+
+Comprehensive error handling
+
+Unit and integration tests
+
+Logging
+
+Scalable folder structure
+
+Type safety
+
+Configuration through environment variables
+
+Clear documentation
+
+---
+
+Final Goal
+
+The application should no longer behave like a simple file converter.
+
+It should function as an AI-powered digital publishing studio that automatically transforms raw manuscripts into professionally designed, standards-compliant ebooks suitable for submission to major ebook marketplaces.
+
+Every exported ebook should exhibit clean typography, consistent layouts, proper pagination, intelligent formatting, validated structure, and a polished reading experience that reflects modern publishing best practices.
