@@ -9,6 +9,12 @@ import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 
+/** Strip a redundant "Audit N: " / "Audit N — " prefix that is already stored in the title */
+function cleanTitle(title: string, chapterNumber: number | string | null | undefined): string {
+  if (!chapterNumber) return title;
+  return title.replace(new RegExp(`^Audit\\s+${chapterNumber}\\s*[:\\u2014\\u2013\\-]+\\s*`, "i"), "").trim();
+}
+
 // Customizable Image Zone for admins to swap images inline
 function CustomizableImage({ src, alt, className, section, isEditing, onUpload }: {
   src: string | null | undefined,
@@ -291,7 +297,7 @@ export default function EbookReader() {
                 <span className="font-bold text-accent min-w-[1.75rem] text-right shrink-0">{idx + 1}</span>
                 <span className="flex-1 text-foreground/80">
                   {page.chapterNumber
-                    ? <><span className="font-semibold text-foreground">Audit {page.chapterNumber}</span> — {page.title}</>
+                    ? <><span className="font-semibold text-foreground">Audit {page.chapterNumber}</span> — {cleanTitle(page.title, page.chapterNumber)}</>
                     : page.title}
                 </span>
               </li>
@@ -331,7 +337,7 @@ export default function EbookReader() {
             {/* Section title block */}
             <div className="mb-8">
               <h2 className="text-3xl font-serif font-bold text-foreground leading-tight tracking-tight">
-                {page.title}
+                {cleanTitle(page.title, page.chapterNumber)}
               </h2>
               <div className="w-10 h-[2px] bg-accent mt-4 rounded-full" />
             </div>

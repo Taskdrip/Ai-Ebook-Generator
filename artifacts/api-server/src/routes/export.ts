@@ -19,6 +19,12 @@ import fs from "fs";
 
 const router = Router();
 
+/** Strip redundant "Audit N: " / "Audit N — " prefix already baked into stored titles */
+function cleanTitle(title: string, chapterNumber: number | string | null | undefined): string {
+  if (!chapterNumber) return title;
+  return title.replace(new RegExp(`^Audit\\s+${chapterNumber}\\s*[:\\u2014\\u2013\\-]+\\s*`, "i"), "").trim();
+}
+
 async function getEbookData() {
   const [ebook] = await db.select().from(ebookTable).limit(1);
   const pages = await db
@@ -97,7 +103,7 @@ function buildHtml(ebook: any, pages: any[]): string {
       (page) => `
     <section class="audit-section">
       ${page.chapterNumber ? `<div class="audit-label">Audit ${page.chapterNumber}</div>` : ""}
-      <h2>${page.title}</h2>
+      <h2>${cleanTitle(page.title, page.chapterNumber)}</h2>
       ${markdownToHtml(page.content)}
       ${page.imageUrl ? `<img src="${page.imageUrl}" alt="${page.title}" class="audit-image"/>` : ""}
     </section>`
@@ -165,7 +171,7 @@ ${ebook.frontCoverUrl ? `<div class="cover"><img src="${ebook.frontCoverUrl}" al
 <div class="toc">
   <h2>Contents</h2>
   <ol>
-    ${pages.map((p) => `<li>${p.chapterNumber ? `Audit ${p.chapterNumber} — ` : ""}${p.title}</li>`).join("\n    ")}
+    ${pages.map((p) => `<li>${p.chapterNumber ? `Audit ${p.chapterNumber} — ` : ""}${cleanTitle(p.title, p.chapterNumber)}</li>`).join("\n    ")}
   </ol>
 </div>
 
@@ -328,7 +334,7 @@ a{color:${ebook.primaryColor};text-decoration:none;}
       `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
-<head><title>${page.title}</title>
+<head><title>${cleanTitle(page.title, page.chapterNumber)}</title>
 <style>
 body{font-family:Georgia,serif;font-size:1em;line-height:1.8;color:#1a1a1a;padding:2em;max-width:700px;margin:0 auto;}
 .audit-label{font-size:0.75em;letter-spacing:0.2em;text-transform:uppercase;font-weight:bold;color:${ebook.accentColor};margin-bottom:0.5em;}
@@ -343,7 +349,7 @@ img{width:100%;max-height:350px;object-fit:cover;border-radius:6px;margin:1.5em 
 </head>
 <body>
 ${page.chapterNumber ? `<div class="audit-label">Audit ${page.chapterNumber}</div>` : ""}
-<h2>${page.title}</h2>
+<h2>${cleanTitle(page.title, page.chapterNumber)}</h2>
 ${chapterImgTag}
 ${markdownToHtml(page.content)}
 </body>
@@ -505,7 +511,7 @@ async function buildDocx(ebook: any, pages: any[]): Promise<Buffer> {
         children: [
           new TextRun({ text: `${i + 1}. `, bold: true, color: accentHex }),
           new TextRun({
-            text: page.chapterNumber ? `Audit ${page.chapterNumber} — ${page.title}` : page.title,
+            text: page.chapterNumber ? `Audit ${page.chapterNumber} — ${cleanTitle(page.title, page.chapterNumber)}` : page.title,
           }),
         ],
         spacing: { after: 160 },
@@ -534,7 +540,7 @@ async function buildDocx(ebook: any, pages: any[]): Promise<Buffer> {
     }
     children.push(
       new Paragraph({
-        text: page.title,
+        text: cleanTitle(page.title, page.chapterNumber),
         heading: HeadingLevel.HEADING_1,
         spacing: { before: 200, after: 400 },
       })
