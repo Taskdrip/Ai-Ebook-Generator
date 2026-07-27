@@ -257,22 +257,28 @@ export default function EbookReader() {
             <div className="prose prose-stone dark:prose-invert max-w-none prose-headings:font-serif">
               {pages?.map((page, idx) => (
                 <div key={page.id} className={`mb-24 ${idx > 0 ? 'print-break-before pt-8' : ''}`}>
-                  <div className="mb-8 print-break-inside-avoid">
+                  {/* Chapter header + image grouped — kept together in print so the image
+                      never floats to its own page. Image is capped to 220px in print CSS. */}
+                  <div className="chapter-header-block mb-8">
                     {page.chapterNumber && (
                       <span className="text-accent font-bold tracking-widest uppercase text-sm mb-2 block">
                         Chapter {page.chapterNumber}
                       </span>
                     )}
-                    <h3 className="text-3xl font-serif font-bold text-foreground mb-6">{page.title}</h3>
+                    <h3 className="text-3xl font-serif font-bold text-foreground mb-4">{page.title}</h3>
+
+                    {page.imageUrl && (
+                      <img
+                        src={page.imageUrl}
+                        alt={page.title}
+                        className="chapter-print-image w-full max-h-72 rounded-md object-cover mt-2 mb-6"
+                      />
+                    )}
                   </div>
-                  
+
                   <div className="text-lg font-serif">
                     {renderContent(page.content)}
                   </div>
-
-                  {page.imageUrl && (
-                    <img src={page.imageUrl} alt={page.title} className="w-full h-auto mt-12 rounded-md object-cover print-break-inside-avoid" />
-                  )}
                 </div>
               ))}
             </div>

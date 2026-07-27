@@ -27,8 +27,9 @@ const CHAPTER_IMAGES: Record<number, string> = {
   14: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=1200&q=80", // Next Steps — business success
 };
 
-const FRONT_COVER_URL = "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=800&q=85";
-const BACK_COVER_URL  = "https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=800&q=85";
+// Real uploaded cover images (served from local uploads directory)
+const FRONT_COVER_URL = "/api/uploads/front-cover.jpg";
+const BACK_COVER_URL  = "/api/uploads/back-cover.jpg";
 
 const EBOOK_PAGES = [
   {
